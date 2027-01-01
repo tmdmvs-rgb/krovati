@@ -550,7 +550,7 @@ function splitPoly(poly,[ax,ay,bx,by]){
  });
  return out.map(o=>o.filter((p,i)=>{let q=o[(i+1)%o.length];return Math.hypot(p[0]-q[0],p[1]-q[1])>1e-4})).filter(o=>o.length>2);
 }
-const upholstery=[],sign=Math.sign,crest=(A,u)=>A[0]*(A[3]?S(pow(u,1.15)):u*u);
+const upholstery=[],sign=Math.sign,crest=(A,u)=>A[0]*(A[3]===3?.35*min(1,u/.62)**2+.65*S((u-.62)/.055):A[3]===2?(u<.28?.36*(.5+.5*cos(pi*u/.28)):S((u-.28)/.5)):A[3]?S(pow(u,1.15)):u*u);
 // Обтянутые тканью пуговицы.
 function knobs(parent,surface,m,un,list,R){
  const g=new T.SphereGeometry(R,18,10),v=[],uv=[],nor=[],idx=[],G=g.attributes;
@@ -597,7 +597,7 @@ function quilt(o){
 }
 // Каретная стяжка. d: ромбы, q: квадраты, b: отдельные пуговицы. Размеры в см от левого верхнего угла панели.
 function tufting(o,w,h){
- const {kind,a,b=1,x0,y0,n,rows,odd=0,hf=.4,sh=1,cap=0,rail=0,deep=!rail,rg=[0,0,w,h]}=o,[X0,Y0,X1,Y1]=rg,yE=y0+(rows-1)*b,list=[];
+ const {kind,a,b=1,x0,y0,n,rows,odd=0,hf=.4,sh=1,cap=0,rail=0,deep=!rail,bare=0,rg=[0,0,w,h]}=o,[X0,Y0,X1,Y1]=rg,yE=y0+(rows-1)*b,list=[];
  const kA=(n-odd-cap)/2,xB=x0+odd*a/2+kA*a,aX=odd?x0:x0+a/2,aN=odd?n:n-1,mid=(X0+X1)/2,dome=u=>{u=clip(u*sh);return .45*sqrt(u*(2-u))+.55*sin(u*pi/2)},P=A=>2*hf*A+(1-2*hf)*A*A,gap=(v,s,step,c)=>abs(v-s-step*clip(Math.round((v-s)/step),0,c-1));
  const out={c:1},long=r=>r%2==odd,x1=x0+(n-1)*a,yL=y0+odd*b,nL=Math.floor((rows-1-odd)/2)+1;
  for(let r=0;r<rows;r++)for(let k=0;k<(kind=='d'&&!long(r)?n-1:n);k++)if(!cap||r||(k>=kA&&k<kA+cap))list.push([x0+k*a+(kind=='d'&&!long(r)?a/2:0),y0+r*b]);
@@ -648,7 +648,7 @@ function tufting(o,w,h){
  }
  }
  function along(e){let hor=abs(e.p[1]-e.q[1])<.01,l=(hor?xs:ys),p=hor?0:1,r=l.map(v=>(v-e.p[p])/(e.q[p]-e.p[p]));return r[0]>r[r.length-1]?r.reverse():r}
- const buttons=(parent,surface,m,un)=>knobs(parent,surface,m,un,list.filter(p=>p[1]<=Y1-2),kind=='d'&&deep?1.05:1.15);
+ const buttons=(parent,surface,m,un)=>bare||knobs(parent,surface,m,un,list.filter(p=>p[1]<=Y1-2),kind=='d'&&deep?1.05:1.15);
  out.depth=depth;out.front=front;out.along=along;out.buttons=buttons;out.fine=kind=='d'&&deep;return out
 }
 

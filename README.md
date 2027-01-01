@@ -41,6 +41,12 @@
 - `madrid-mini.html`: Мадрид Мини
 - `naomi.html`: Наоми, серая, мятная (`?color=mint`) или какао (`?color=cocoa`)
 - `dontika-premium.html`: Донтика Премиум
+- `berlin-premium.html`: Берлин Премиум
+- `veneciya-premium.html`: Венеция Премиум
+- `versal-premium.html`: Версаль Премиум
+- `feliciya.html`: Фелиция
+- `nyagan.html`: Нягань
+- `saksoniya.html`: Саксония
 - `ekaterinburg-mini.html`: Екатеринбург Мини
 - `barselona-mini.html`: Барселона Мини, серо-бежевая или серо-синяя (`?color=petrol`)
 - `chelyabinsk.html`: Челябинск
