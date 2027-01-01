@@ -36,6 +36,11 @@
 - `versal-lux.html`: Версаль Люкс
 - `berlin.html`: Берлин
 - `berlin-lux.html`: Берлин Люкс
+- `kaliningrad.html`: Калининград
+- `perm.html`: Пермь
+- `madrid-mini.html`: Мадрид Мини
+- `naomi.html`: Наоми, серая, мятная (`?color=mint`) или какао (`?color=cocoa`)
+- `dontika-premium.html`: Донтика Премиум
 - `ekaterinburg-mini.html`: Екатеринбург Мини
 - `barselona-mini.html`: Барселона Мини, серо-бежевая или серо-синяя (`?color=petrol`)
 - `chelyabinsk.html`: Челябинск

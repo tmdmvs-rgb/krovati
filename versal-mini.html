@@ -551,11 +551,55 @@ function splitPoly(poly,[ax,ay,bx,by]){
  });
  return out.map(o=>o.filter((p,i)=>{let q=o[(i+1)%o.length];return Math.hypot(p[0]-q[0],p[1]-q[1])>1e-4})).filter(o=>o.length>2);
 }
-const upholstery=[],sign=Math.sign;
+const upholstery=[],sign=Math.sign,crest=(A,u)=>A[0]*(A[3]?S(pow(u,1.15)):u*u);
+// Обтянутые тканью пуговицы.
+function knobs(parent,surface,m,un,list,R){
+ const g=new T.SphereGeometry(R,18,10),v=[],uv=[],nor=[],idx=[],G=g.attributes;
+ for(let [x,y] of list){
+ let p=surface(x,un(x,y)),st=v.length/3;
+ for(let i=0;i<G.position.count;i++){let q=V(G.normal.getX(i),G.normal.getY(i),G.normal.getZ(i)/.55).normalize();v.push(p[0]+G.position.getX(i),p[1]+G.position.getY(i),p[2]+.12+.5*G.position.getZ(i));nor.push(q.x,q.y,q.z);uv.push(.25+3.4*pow(clip(G.normal.getZ(i)),1.5),.1)}
+ for(let i of g.index.array)idx.push(st+i)
+ }
+ mesh(parent,makeGeo(v,idx,uv,nor),m)
+}
+// Стёжка по плавным кривым: вершины сетки притягиваются к линии, поэтому шов ровный.
+function quilt(o){
+ const [X0,Y0,X1,Y1]=o.rg,H=.5,C=4,seg=[],cell=new Map(),out={c:1,fine:1};
+ o.lines.forEach((l,k)=>{let p=new T.CatmullRomCurve3(l.map(q=>V(q[0],q[1],0)),false,'centripetal').getPoints(l.length*7);for(let i=1;i<p.length;i++)seg.push([p[i-1].x,p[i-1].y,p[i].x,p[i].y,k])});
+ let kx=-1,ky=-1,K=null;
+ const g=d=>(.5*exp(-d*d/2.1)+.5*exp(-sqrt(d*d+.35)/3.4))*S(2-d/6);
+ // Высота складывается из всех соседних швов, поэтому между ними гладкий валик без излома. K: [глубина, расстояние, x, y, направление шва].
+ function near(x,y){
+ if(x===kx&&y===ky)return K;
+ let a=Math.floor(x/C),b=Math.floor(y/C),key=a*1000+b,L=cell.get(key),M=9e9,px=x,py=y,ux=1,uy=0,P=0;
+ if(!L){let cx=(a+.5)*C,cy=(b+.5)*C;L=[];for(let s of seg){let dx=s[2]-s[0],dy=s[3]-s[1],t=clip(((cx-s[0])*dx+(cy-s[1])*dy)/(dx*dx+dy*dy||1));if(Math.hypot(cx-s[0]-dx*t,cy-s[1]-dy*t)<15)L.push(s)}cell.set(key,L)}
+ for(let i=0;i<L.length;){
+ let k=L[i][4],D=9e9;
+ for(;i<L.length&&L[i][4]===k;i++){let s=L[i],dx=s[2]-s[0],dy=s[3]-s[1],t=((x-s[0])*dx+(y-s[1])*dy)/(dx*dx+dy*dy||1);t=t<0?0:t>1?1:t;let X=s[0]+dx*t,Y=s[1]+dy*t,e=(x-X)*(x-X)+(y-Y)*(y-Y);if(e<D)D=e;if(e<M){M=e;px=X;py=Y;ux=dx;uy=dy}}
+ P+=pow(g(sqrt(D)),4)
+ }
+ P=pow(P,.25);kx=x;ky=y;return K=[sqrt(M),px,py,ux,uy,P/pow(1+pow(P,6),1/6)]
+ }
+ out.depth=(x,y)=>{let q=near(x,y);out.c=min(1,q[0]/7);return q[5]};
+ const ax=(s,e)=>{let n=Math.round((e-s)/H);return [s,s+.1,s+.3,...Array.from({length:n-2},(_,i)=>mix(s,e,(i+1.5)/n)),e-.3,e-.1,e]},xs=ax(X0,X1),ys=ax(Y0,Y1);
+ out.front=(surface,normal,nap,v,uv,nor,idx)=>{
+ const st=v.length/3,c=xs.length,on=[],mx=(X0+X1)/2,my=(Y0+Y1)/2;
+ for(let y0 of ys)for(let x0 of xs){
+ let x=x0,y=y0,q=near(x,y),snap=q[0]<.5*H&&x>X0+.5&&x<X1-.5&&y>Y0+.5&&y<Y1-.5,p,m;
+ on.push(q[3]*q[4]<0);
+ if(snap){let l=Math.hypot(q[3],q[4])||1,a=q[4]/l,b=-q[3]/l;x=q[1];y=q[2];m=normal(x,y,a,b).add(normal(x,y,-a,-b))}else m=normal(x,y,sign(mx-x),sign(my-y));
+ p=surface(x,y);m.normalize();m.x*=1.12;m.y*=1.12;m.normalize();v.push(p[0],p[1],p[2]);nor.push(m.x,m.y,m.z);uv.push(p[3],nap)
+ }
+ for(let j=0;j<ys.length-1;j++)for(let i=0;i<c-1;i++){let a=j*c+i,b=a+1,d=a+c,e=d+1,A=st+a,B=st+b,F=st+d,E=st+e;if(on[a])idx.push(A,F,B,B,F,E);else idx.push(A,F,E,A,E,B)}
+ };
+ out.along=e=>{let hor=abs(e.p[1]-e.q[1])<.01,l=hor?xs:ys,p=hor?0:1,r=l.map(v=>(v-e.p[p])/(e.q[p]-e.p[p]));return r[0]>r[r.length-1]?r.reverse():r};
+ out.buttons=(parent,surface,m,un)=>knobs(parent,surface,m,un,[o.lines[0][0]],.8);
+ return out
+}
 // Каретная стяжка. d: ромбы, q: квадраты, b: отдельные пуговицы. Размеры в см от левого верхнего угла панели.
 function tufting(o,w,h){
  const {kind,a,b=1,x0,y0,n,rows,odd=0,hf=.4,sh=1,cap=0,rail=0,rg=[0,0,w,h]}=o,[X0,Y0,X1,Y1]=rg,yE=y0+(rows-1)*b,list=[];
- const kA=(n-cap)/2,xB=x0+kA*a,mid=(X0+X1)/2,dome=u=>{u=clip(u*sh);return .45*sqrt(u*(2-u))+.55*sin(u*pi/2)},P=A=>2*hf*A+(1-2*hf)*A*A,gap=(v,s,step,c)=>abs(v-s-step*clip(Math.round((v-s)/step),0,c-1));
+ const kA=(n-odd-cap)/2,xB=x0+odd*a/2+kA*a,aX=odd?x0:x0+a/2,aN=odd?n:n-1,mid=(X0+X1)/2,dome=u=>{u=clip(u*sh);return .45*sqrt(u*(2-u))+.55*sin(u*pi/2)},P=A=>2*hf*A+(1-2*hf)*A*A,gap=(v,s,step,c)=>abs(v-s-step*clip(Math.round((v-s)/step),0,c-1));
  const out={c:1},long=r=>r%2==odd,x1=x0+(n-1)*a,yL=y0+odd*b,nL=Math.floor((rows-1-odd)/2)+1;
  for(let r=0;r<rows;r++)for(let k=0;k<(kind=='d'&&!long(r)?n-1:n);k++)if(!cap||r||(k>=kA&&k<kA+cap))list.push([x0+k*a+(kind=='d'&&!long(r)?a/2:0),y0+r*b]);
  const row=(r,x)=>long(r)?gap(x,x0,a,n):gap(x,x0+a/2,a,n-1);
@@ -574,7 +618,11 @@ function tufting(o,w,h){
  if(cap&&y<y0+b){
  // Дуга наверху: верхний ряд короче, по бокам от него складки идут прямо вверх.
  let X=mid-abs(x-mid),q=(y-y0)/b,B=q<0?xB:xB-a/2*q,A=xB-a/2,f1=mix(1,.42,S((y0+b-y)/(y0+b)));
- if(X<A){out.c=dome(gap(X,x0+a/2,a,n-1)/a*2);return (1-P(out.c))*f1}
+ if(X<A){
+ out.c=dome(gap(X,aX,a,aN)/a*2);let F=(1-P(out.c))*f1;
+ if(odd&&X<x0){let v=y0+b-y,c=dome(v/b),E=(1-P(c))*mix(1,.42,S((x0-X)/(x0-X0)));out.c=min(out.c,c);return mix(max(F,E),pow(F**4+E**4,.25),S((x0-X)/2.5)*S(v/2.5))}
+ return F
+ }
  if(X<B){let u=(X-A)/(B-A);out.c=dome(2*min(u,1-u));return (1-P(out.c))*mix(f1,q<0?mix(1,.42,S(-q*b/y0)):1-hf*dome(1-abs(2*q-1)),S(u))}
  }
  let cx=clip(x,x0,x1),cy=clip(y,y0,yE);
@@ -601,16 +649,7 @@ function tufting(o,w,h){
  }
  }
  function along(e){let hor=abs(e.p[1]-e.q[1])<.01,l=(hor?xs:ys),p=hor?0:1,r=l.map(v=>(v-e.p[p])/(e.q[p]-e.p[p]));return r[0]>r[r.length-1]?r.reverse():r}
- function buttons(parent,surface,m,un){
- const g=new T.SphereGeometry(kind=='d'&&!rail?1.05:1.15,18,10),v=[],uv=[],nor=[],idx=[],G=g.attributes;
- for(let [x,y] of list){
- if(y>Y1-2)continue;
- let p=surface(x,un(x,y)),st=v.length/3;
- for(let i=0;i<G.position.count;i++){let q=V(G.normal.getX(i),G.normal.getY(i),G.normal.getZ(i)/.55).normalize();v.push(p[0]+G.position.getX(i),p[1]+G.position.getY(i),p[2]+.12+.5*G.position.getZ(i));nor.push(q.x,q.y,q.z);uv.push(.25+3.4*pow(clip(G.normal.getZ(i)),1.5),.1)}
- for(let i of g.index.array)idx.push(st+i)
- }
- mesh(parent,makeGeo(v,idx,uv,nor),m)
- }
+ const buttons=(parent,surface,m,un)=>knobs(parent,surface,m,un,list.filter(p=>p[1]<=Y1-2),kind=='d'&&!rail?1.05:1.15);
  out.depth=depth;out.front=front;out.along=along;out.buttons=buttons;out.fine=kind=='d'&&!rail;return out
 }
 
@@ -646,8 +685,8 @@ function panel(parent,w,h,d,seams,back,plain=0){
  return {p,q,len,seam:p[2]===1,inner:p[2]===2,nx:-dy/len,ny:dx/len}
  });
  const seamsHere=edges.filter(e=>e.seam),far=(e,x,y)=>max(0,(x-e.p[0])*e.nx+(y-e.p[1])*e.ny);
- const tu=seams.tuft&&poly===polys[seams.tuft.i||0]?tufting(seams.tuft,w,hv):null;
- const [aD,aY]=seams.arch||[0,9],drop=x=>aD*pow(abs(x-w/2)/w*2,2),wy=(x,y)=>y+drop(x)*clip((aY-y)/(aY-3)),un=(x,Y)=>{let d=drop(x);return Y>=aY?Y:(Y-d*aY/(aY-3))/(1-d/(aY-3))};
+ const tu=seams.tuft&&poly===polys[seams.tuft.i||0]?(seams.tuft.lines?quilt(seams.tuft):tufting(seams.tuft,w,hv)):null;
+ const [aD,aY,aT=3]=seams.arch||[0,9],drop=x=>crest(seams.arch||[0],abs(x-w/2)/w*2),wy=(x,y)=>y+drop(x)*clip((aY-y)/(aY-aT)),un=(x,Y)=>{let d=drop(x),k=d/(aY-aT);return Y>=aY?Y:Y-d<=aT?Y-d:(Y-k*aY)/(1-k)};
  const near=(x,y)=>tu?min(near0(x,y),.15+6.5*pow(1-min(1,tu.depth(x,wy(x,y))),1.25),tu.fine?.45+9*tu.c:99):near0(x,y),near0=(x,y)=>seamsHere.reduce((m,e)=>min(m,far(e,x,y)),99);
  // Подушка вкатывается в шов по четверти эллипса и плавно поднимается к середине.
  const rise=(x,y)=>tu?rise0(x,y)*(1-tu.depth(x,wy(x,y))):rise0(x,y),rise0=(x,y)=>seamsHere.reduce((m,e)=>{let k=far(e,x,y);return m*(f.soft?1-.5*arc(1-min(1,k/f.roll))-.5*exp(-k/11):1-.52*arc(1-min(1,k/f.roll))-.48*exp(-k/8))},1);
@@ -669,11 +708,11 @@ function panel(parent,w,h,d,seams,back,plain=0){
  z-=f.low[1]*pow(clip(1-(h-y)/f.low[0]),2);
  z=max(z,rear+.35);
  let [X,Y]=plan(x,y,s);
- return [X-w/2,h/2-(aD?Y+drop(X)*clip((aY-y)/(aY-3)):Y),z,s,rim]
+ return [X-w/2,h/2-(aD?Y+drop(X)*clip((aY-y)/(aY-aT)):Y),z,s,rim]
  }
  function normal(x,y,ix,iy){
  // Разности берём внутрь своей подушки, чтобы линия шва осталась чистой.
- if(min(x,w-x,y,h-y)<.012){let [a,b]=outward(x,y);return V(a+(aD&&b<0?aD*8*(x-w/2)/w/w:0),-b,.12).normalize()}
+ if(min(x,w-x,y,h-y)<.012){let [a,b]=outward(x,y);return V(a+(aD&&b<0?(drop(x+.1)-drop(x-.1))*5:0),-b,.12).normalize()}
  let e=.03,px=x+ix*e,py=y+iy*e,a=surface(px+e*.5,py),b=surface(px-e*.5,py),c=surface(px,py+e*.5),g=surface(px,py-e*.5);
  let n1=V(a[0]-b[0],a[1]-b[1],a[2]-b[2]).cross(V(g[0]-c[0],g[1]-c[1],g[2]-c[2]));
  return n1.lengthSq()>1e-16?n1.normalize():V(0,0,1)
