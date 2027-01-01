@@ -31,10 +31,11 @@
 - `korsika-mini.html`: Корсика Мини, серая или сливово-серая (`?color=plum`)
 - `korsika-mini-lux.html`: Корсика мини Люкс
 - `podium.html`: Подиум
-- `versal.html`: Версаль, бежевый, серо-голубой (`?color=greyblue`) или розовый (`?color=rose`)
+- `versal.html`: Версаль, серый, бежевый (`?color=beige`) или розовый (`?color=rose`)
 - `versal-mini.html`: Версаль Мини, серый, пудровый (`?color=powder`) или шоколадный (`?color=chocolate`)
 - `versal-lux.html`: Версаль Люкс
-- `veneciya.html`: Венеция, изумрудная или кремовая (`?color=cream`)
+- `berlin.html`: Берлин
+- `berlin-lux.html`: Берлин Люкс
 - `ekaterinburg-mini.html`: Екатеринбург Мини
 - `barselona-mini.html`: Барселона Мини, серо-бежевая или серо-синяя (`?color=petrol`)
 - `chelyabinsk.html`: Челябинск

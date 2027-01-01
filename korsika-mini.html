@@ -655,7 +655,7 @@ function panel(parent,w,h,d,seams,back,plain=0){
  }
  return mesh(parent,makeGeo(v,idx,uv,nor),cloth);
 }
-panel(group(head,0,-10.0,0),174,90,6.8,[[87, 0, 87, 60]],null,30);
+panel(group(head,0,-15.0,0),174,80,6.8,[[87, 0, 87, 50]],null,30);
 panel(foot,174,30,6,[],lining);
 box(cross,161,19.5,3.8,lining,0,0,0,.35);
 for(let s of [-1,1]){
@@ -1028,7 +1028,7 @@ function icon(k){return '<svg viewBox="0 0 24 24" fill="none" stroke="currentCol
 $$('[data-ico]').forEach(x=>x.insertAdjacentHTML('afterbegin',icon(x.dataset.ico)));
 const byMode=k=>$('#controls button[data-mode="'+k+'"]');
 const list={
- parts:[['Изголовье','Низкая спинка из двух крупных мягких частей. Высота 90 см, кровать выглядит легче.'],['Гладкие царги','Мягкая обивка без швов закрывает изножье и боковые стенки.'],['Основание','Два ряда гнутых ламелей слегка пружинят под матрасом.'],['Бельевой короб','Поперечная перегородка разделяет пространство для хранения на две секции.']],
+ parts:[['Изголовье','Низкая спинка из двух крупных мягких частей. Высота 80 см, кровать выглядит легче.'],['Гладкие царги','Мягкая обивка без швов закрывает изножье и боковые стенки.'],['Основание','Два ряда гнутых ламелей слегка пружинят под матрасом.'],['Бельевой короб','Поперечная перегородка разделяет пространство для хранения на две секции.']],
  layers:[['Стёганый чехол','Мягкий трикотаж с объёмной стёжкой и тонким слоем пенополиуретана.'],['Eco Foam · 40 мм','Упругую пену толщиной 4 см уложили с обеих сторон пружинного блока.'],['Термовойлок','Два плотных слоя отделяют мягкую пену от пружин.'],['Пружины Multi','Каждая пружина движется в своём кармане. В разрезе видны отдельные витки.']]
 };
 let mode='home',movie=false,paused=false,sceneName='',movieTime=0,moved=false,transition=null,manual=false,drag=false,showPins=0;
@@ -1071,7 +1071,7 @@ function paintUI(){
  }else if(mode==='cloth'){
  content=writeStory('Обивка','<span data-f="title">'+fabric.title+'</span>','<div class="spec">'+tones()+'<span data-f="name">'+fabric.name+'</span></div><p data-f="text" style="max-width:20em">'+fabric.text+'</p>'+txtButton('К кровати','home'))
  }else if(mode==='size'){
- content=writeStory('Габариты','Размеры <br><em>кровати</em>','<p>Спальное место 160 × 200 см.<br>Общая длина 216 см.<br>Общая ширина 174 см.<br>Изголовье 90 см, толщина 7 см.<br>Царги высотой 30 см, толщиной 6 см.</p>'+txtButton('Скрыть размеры','home'))
+ content=writeStory('Габариты','Размеры <br><em>кровати</em>','<p>Спальное место 160 × 200 см.<br>Общая длина 216 см.<br>Общая ширина 174 см.<br>Изголовье 80 см, толщина 7 см.<br>Царги высотой 30 см, толщиной 6 см.</p>'+txtButton('Скрыть размеры','home'))
  }else if(mode==='soft'){
  content=writeStory('Лакстон Классик','Мягкое <br><em>касание</em>','<p>Матрас средней жёсткости. Нажмите на стёжку, чтобы увидеть, как она прогибается и восстанавливает форму.</p>'+txtButton('Повторить нажатие','again','reset'))
  }else if(list[mode]){
@@ -1106,7 +1106,7 @@ const poses={
  home:{az:37,el:17,zoom:1,open:0,apart:0,peel:0,soft:0,press:0,focus:0,fx:28,fy:82,fz:-101,span:97},
  lift:{az:32,el:12,open:1,zoom:.995},parts:{az:34,el:22,apart:1,zoom:.975},
  layers:{az:31,el:11.5,peel:1,zoom:.995},soft:{az:27,el:30,focus:.91,fx:17,fy:50,fz:31,span:133,soft:1},
- cloth:{az:40,el:7,focus:1,fx:22,fy:68,fz:-101,span:111},size:{az:24,el:24,zoom:.855}
+ cloth:{az:40,el:7,focus:1,fx:22,fy:61,fz:-101,span:111},size:{az:24,el:24,zoom:.855}
 };
 const state=(k,extra={})=>({...poses.home,...poses[k],...extra});
 let fine=2,coarse=1.5,sharp=false;
@@ -1156,8 +1156,8 @@ function runTransition(now){
 const shots=[
  [0,'home',{az:54,el:11,zoom:1.04}],
  [4.5,'home',{az:29,el:19,zoom:1.035}],
- [8,'cloth',{az:57,fx:39,fy:71,span:107}],
- [10,'cloth',{az:43,fx:20,fy:72,span:100}],
+ [8,'cloth',{az:57,fx:39,fy:64,span:107}],
+ [10,'cloth',{az:43,fx:20,fy:65,span:100}],
  [13,'home',{az:16,el:16}],
  [19,'lift',{az:39,el:11}],
  [21,'lift',{az:48,el:17}],
@@ -1224,7 +1224,7 @@ function framing(q){
  function bounds(obj,w,h,d,x=0,y=0,z=0){
  for(let a of [-1,1])for(let b of [-1,1])for(let c of [-1,1])points.push(V(x+a*w*.5,y+b*h*.5,z+c*d*.5).applyMatrix4(obj.matrixWorld))
  }
- bounds(head,174,90,7,0,-10.0);bounds(foot,174,30,6.5);walls.forEach(g=>bounds(g,202,30,6));
+ bounds(head,174,80,7,0,-15.0);bounds(foot,174,30,6.5);walls.forEach(g=>bounds(g,202,30,6));
  bounds(matt,160,nodes[0].position.y-nodes[6].position.y+1.6,200,0,12.5);
  const blendL=ss(.07,.67,q.peel);
  let center=V(0,mix(53+25*q.apart+23*q.open,113,blendL),-2);
@@ -1264,7 +1264,7 @@ function markers(q){
  if(movie)return;
  if(list[mode]){
  const el=$('#markers');let v=ss(.61,.96,mode==='parts'?q.apart:q.peel);el.style.opacity=v;el.style.visibility=v>.03?'visible':'hidden';
- let pts=mode==='parts'?[V(54,2,5).applyMatrix4(head.matrixWorld),V(4,4,3.2).applyMatrix4(walls[1].matrixWorld),V(-43,2,68).applyMatrix4(slats.matrixWorld),V(-46,1,6).applyMatrix4(boards[1].matrixWorld)]:[0,1,2,3].map((k,i)=>V([-23,-4,18,40][i],0,99).applyMatrix4(nodes[k].matrixWorld));
+ let pts=mode==='parts'?[V(54,-8,5).applyMatrix4(head.matrixWorld),V(4,4,3.2).applyMatrix4(walls[1].matrixWorld),V(-43,2,68).applyMatrix4(slats.matrixWorld),V(-46,1,6).applyMatrix4(boards[1].matrixWorld)]:[0,1,2,3].map((k,i)=>V([-23,-4,18,40][i],0,99).applyMatrix4(nodes[k].matrixWorld));
  let prev=[];[...el.children].forEach((el,i)=>{
  let [x,y]=project(pts[i]);x=clip(x,23,W-23);y=clip(y,35,H-110);
  for(let [a,b] of prev)if(Math.hypot(a-x,b-y)<(mobile()?31:40))x+=mobile()?33:43;
@@ -1281,8 +1281,8 @@ function markers(q){
  html+='<g transform="translate('+midX+','+midY+')"><rect x="'+(-w/2)+'" y="-13" width="'+w+'" height="26" rx="13" fill="#fffdf8"/><text font-size="13" fill="#41392f" text-anchor="middle" y="4.6">'+txt+'</text></g>'
  }
  line(V(105,4,-108),V(105,4,108),'216 см',2);
- line(V(-87,104,-106),V(87,104,-106),'174 см');
- line(V(96,5,-107),V(96,95,-107),'90 см',1);
+ line(V(-87,94,-106),V(87,94,-106),'174 см');
+ line(V(96,5,-107),V(96,85,-107),'80 см',1);
  line(V(97,5,108),V(97,35,108),'30 см',1);
  line(V(-80,59,94),V(80,59,94),'160 см');
  line(V(-72,59,-100),V(-72,59,100),'200 см');
