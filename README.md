@@ -30,6 +30,7 @@
 - `linda.html`: Линда
 - `korsika-mini.html`: Корсика Мини, серая или сливово-серая (`?color=plum`)
 - `korsika-mini-lux.html`: Корсика мини Люкс
+- `podium.html`: Подиум
 - `dontika.html`: Донтика, серо-синяя или синяя (`?color=blue`)
 
 Чтобы страницы открывались по ссылке, включите Settings → Pages → Branch: main.
