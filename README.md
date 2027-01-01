@@ -18,6 +18,18 @@
 - `mozaika.html`: Мозаика, светло-серая или бежевая (`?color=beige`)
 - `dominik.html`: Доминик
 - `florenciya.html`: Флоренция со швом
+- `vertikal-layt.html`: Вертикаль Лайт, молочная, серая (`?color=grey`) или мокко (`?color=mocha`)
+- `vertikal-2-layt.html`: Вертикаль 2 Лайт, серая, карамельная (`?color=caramel`) или серо-синяя (`?color=greyblue`)
+- `vertikal-mini.html`: Вертикаль Мини
+- `diagonal-layt.html`: Диагональ Лайт
+- `gorizontal-layt.html`: Горизонталь Лайт
+- `kristi.html`: Кристи, серая или графитовая (`?color=graphite`)
+- `elias.html`: Элиас
+- `ronda.html`: Ронда
+- `agata.html`: Агата
+- `linda.html`: Линда
+- `korsika-mini.html`: Корсика Мини, серая или сливово-серая (`?color=plum`)
+- `korsika-mini-lux.html`: Корсика мини Люкс
 - `dontika.html`: Донтика, серо-синяя или синяя (`?color=blue`)
 
 Чтобы страницы открывались по ссылке, включите Settings → Pages → Branch: main.
