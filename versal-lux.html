@@ -533,7 +533,7 @@ function connect(obj,a,b){let delta=b.clone().sub(a);obj.position.lerpVectors(a,
 function cable(par,points,r,m){return mesh(par,new T.TubeGeometry(new T.CatmullRomCurve3(points),32,r,8),m)}
 const steel=mat(0xe4e3df,6),silver=mat(0xf8f8f6,6),gun=mat(0x747677,6),dark=mat(0x222020),lining=mat(0x2e2d2e,7),wood=mat(0xdcc39d,5),board=mat(0xb8a38c,8),taupe=mat(0x978777,7),plateMat=mat(0xa6aaac,0,[1,1,1],true),rubber=mat(0xa3a8a4),bracketMat=mat(0x9a9d9f);
 const bed=group(),base=group(bed),frame=group(bed),slats=group(frame),matt=group(),boards=[],walls=[];
-const head=group(base,0,60,-105.85),foot=group(base,0,20,103.95),cross=group(base,0,16.3,0);
+const head=group(base,0,60,-105.85),foot=group(base,0,20,104.4),cross=group(base,0,16.3,0);
 // Мягкая панель с косыми швами. Швы заданы по выпрямленным фотографиям: [x сверху, x снизу] либо [x1,y1,x2,y2] в см от левого верхнего угла.
 // Лицевая сторона режется прямыми на выпуклые многоугольники, каждый становится отдельной подушкой.
 function splitPoly(poly,[ax,ay,bx,by]){
@@ -596,7 +596,7 @@ function quilt(o){
 }
 // Каретная стяжка. d: ромбы, q: квадраты, b: отдельные пуговицы. Размеры в см от левого верхнего угла панели.
 function tufting(o,w,h){
- const {kind,a,b=1,x0,y0,n,rows,odd=0,hf=.4,sh=1,cap=0,rail=0,rg=[0,0,w,h]}=o,[X0,Y0,X1,Y1]=rg,yE=y0+(rows-1)*b,list=[];
+ const {kind,a,b=1,x0,y0,n,rows,odd=0,hf=.4,sh=1,cap=0,rail=0,deep=!rail,rg=[0,0,w,h]}=o,[X0,Y0,X1,Y1]=rg,yE=y0+(rows-1)*b,list=[];
  const kA=(n-odd-cap)/2,xB=x0+odd*a/2+kA*a,aX=odd?x0:x0+a/2,aN=odd?n:n-1,mid=(X0+X1)/2,dome=u=>{u=clip(u*sh);return .45*sqrt(u*(2-u))+.55*sin(u*pi/2)},P=A=>2*hf*A+(1-2*hf)*A*A,gap=(v,s,step,c)=>abs(v-s-step*clip(Math.round((v-s)/step),0,c-1));
  const out={c:1},long=r=>r%2==odd,x1=x0+(n-1)*a,yL=y0+odd*b,nL=Math.floor((rows-1-odd)/2)+1;
  for(let r=0;r<rows;r++)for(let k=0;k<(kind=='d'&&!long(r)?n-1:n);k++)if(!cap||r||(k>=kA&&k<kA+cap))list.push([x0+k*a+(kind=='d'&&!long(r)?a/2:0),y0+r*b]);
@@ -605,7 +605,7 @@ function tufting(o,w,h){
  function depth(x,y){
  let D=fold(x,y);if(kind=='b')return D;
  let j=clip(Math.round((y-y0)/b),0,rows-1),gx=kind!='d'?gap(x,x0,a,n):cap&&!j?gap(x,xB,a,cap):row(j,x),r=Math.hypot(gx,y-y0-j*b);
- if(rail||kind!='d')return max(D,1-S((r-.85)/2.1));
+ if(!deep||kind!='d')return max(D,1-S((r-.85)/2.1));
  // Пуговица утоплена: узкая глубокая ямка и мелкие заломы вокруг неё.
  return max(D+.05*exp(-r/3)*S((r-1.2)/1.5)*(1-S((r-2)/2.8))*sin(8*Math.atan2(y-y0-j*b,gx+.001)+1),1.14*(1-S((r-.95)/2.2)))
  }
@@ -647,14 +647,14 @@ function tufting(o,w,h){
  }
  }
  function along(e){let hor=abs(e.p[1]-e.q[1])<.01,l=(hor?xs:ys),p=hor?0:1,r=l.map(v=>(v-e.p[p])/(e.q[p]-e.p[p]));return r[0]>r[r.length-1]?r.reverse():r}
- const buttons=(parent,surface,m,un)=>knobs(parent,surface,m,un,list.filter(p=>p[1]<=Y1-2),kind=='d'&&!rail?1.05:1.15);
- out.depth=depth;out.front=front;out.along=along;out.buttons=buttons;out.fine=kind=='d'&&!rail;return out
+ const buttons=(parent,surface,m,un)=>knobs(parent,surface,m,un,list.filter(p=>p[1]<=Y1-2),kind=='d'&&deep?1.05:1.15);
+ out.depth=depth;out.front=front;out.along=along;out.buttons=buttons;out.fine=kind=='d'&&deep;return out
 }
 
 const arc=t=>1-sqrt(max(0,1-t*t));
 // Сечения сняты с фотографий: [ширина скругления, глубина]. Царга в разрезе похожа на валик, изголовье мягче по краям.
 // Угол изножья повторяет сечение боковой царги (2,1 × 3,2 см), чтобы верх сходился без ступеньки.
-const footShape={top:[3.2,2.1],low:[14,.5],foot:[.8,.5],side:[1.3,.9],rc:[2.1,3.2],rb:[.7,.8],crown:2.3,roll:3,front:.2,notch:.12,back:.36};
+const footShape={top:[3.2,2.1],low:[14,.5],foot:[.8,.5],side:[1.3,.9],rc:[2.1,3.2],rb:[.7,.8],crown:3.4,roll:3,front:.2,notch:.12,back:.36};
 // Боковая царга стыкуется с изножьем и изголовьем плоским торцом, поэтому по концам почти не скруглена.
 const sideShape={...footShape,side:[.35,.18],rc:[.3,.3],rb:[.3,.3],low:[14,.2],butt:1};
 // Изголовье по видео: толстый поролон, грани надуты от шва до середины, кромка круглая.
@@ -759,14 +759,14 @@ function panel(parent,w,h,d,seams,back,plain=0){
  return mesh(parent,makeGeo(v,idx,uv,nor),cloth);
 }
 panel(head,174,110,9.8,{"polys": [[[0, 0, 0], [174, 0, 0], [174, 80, 1], [0, 80, 0]]], "tuft": {"kind": "d", "a": 17.2, "b": 8.6, "x0": 9.6, "y0": 14, "n": 10, "rows": 6, "odd": 1, "hf": 0.48, "sh": 1.2}},null,30);
-panel(foot,174,30,6,{"polys": [[[0, 0, 0], [174, 0, 0], [174, 30, 0], [0, 30, 0]]], "tuft": {"kind": "d", "a": 17.2, "b": 6.6, "x0": 9.6, "y0": 8.6, "n": 10, "rows": 3, "odd": 1, "rail": 1}},lining);
-box(cross,161,19.5,3.8,lining,0,0,0,.35);
+panel(foot,174,30,6.9,{"polys": [[[0, 0, 0], [174, 0, 0], [174, 30, 0], [0, 30, 0]]], "tuft": {"kind": "d", "a": 17.2, "b": 8, "x0": 9.6, "y0": 7.6, "n": 10, "rows": 3, "odd": 1, "hf": 0.48, "sh": 1.2, "deep": 1, "rail": 1}},lining);
+box(cross,159.8,19.5,3.8,lining,0,0,0,.35);
 for(let s of [-1,1]){
- let side=group(base,s*83.8,20,0);walls.push(side);side.rotation.y=s*pi*.5;panel(side,202,30,6,{"polys": [[[0, 0, 0], [202, 0, 0], [202, 30, 0], [0, 30, 0]]], "tuft": {"kind": "d", "a": 18.4, "b": 6.6, "x0": 9, "y0": 8.6, "n": 11, "rows": 3, "odd": 1, "rail": 1}},lining);
+ let side=group(base,s*83.6,20,0);walls.push(side);side.rotation.y=s*pi*.5;panel(side,202,30,6.9,{"polys": [[[0, 0, 0], [202, 0, 0], [202, 30, 0], [0, 30, 0]]], "tuft": {"kind": "d", "a": 17.3, "b": 8, "x0": 14.5, "y0": 7.6, "n": 11, "rows": 3, "odd": 1, "hf": 0.48, "sh": 1.2, "deep": 1, "rail": 1}},lining);
  let shelf=group(base,0,5.75,s*51.2);boards.push(shelf);
  box(shelf,162,1.4,100.5,board,0,0,0,.22);
 }
-box(head,161.2,24,1.6,lining,0,-42.6,5.4,.2);
+box(head,159.9,24,1.6,lining,0,-42.6,5.4,.2);
 // Крепёж сделан по фотографиям и видео. Детали одного узла сварены в одну сетку, чтобы не нагружать телефон.
 function weld(parent,parts,m){
  let v=[],uv=[],no=[],idx=[],at=new T.Vector3(),turn=new T.Matrix3();
@@ -827,14 +827,14 @@ function cornerAngle(parent,o,a,b){
  let bump=new T.SphereGeometry(1,16,10);parts.push([bump,nodeBasis(o,a,b).multiply(new T.Matrix4().makeScale(.95,.5,.95))]);
  weld(parent,parts,zinc);weld(parent,nuts,boltMat)
 }
-const IN=V(0,0,-1),OUT=V(0,0,1),wallF=-3.19,wallH=6.2;
+const IN=V(0,0,-1),OUT=V(0,0,1),wallF=-3.64,wallH=6.2;
 shelfMid(foot,V(0,TOP,wallF),V(1,0,0),IN);
 for(let s of [-1,1]){
  const side=V(-s,0,0);
- shelfCorner(foot,V(s*80.6,TOP,wallF),side,IN);
- cornerAngle(foot,V(s*80.6,-10.4,wallF),side,IN);
+ shelfCorner(foot,V(s*79.95,TOP,wallF),side,IN);
+ cornerAngle(foot,V(s*79.95,-10.4,wallF),side,IN);
  shelfMid(head,V(s*40,TOP-40,wallH),V(1,0,0),OUT);
- for(let y of [-43.6,-50.4])cornerAngle(head,V(s*80.6,y,wallH),side,OUT);
+ for(let y of [-43.6,-50.4])cornerAngle(head,V(s*79.95,y,wallH),side,OUT);
 }
 // A closed rail follows a rounded rectangle. Its cross-section can be circular or square with eased corners.
 function rectPath(w,d,r,seg=13,straight=6){
@@ -1073,10 +1073,10 @@ function arrange(q){
  slats.position.y=10*catchUp;
  base.position.y=-l*68;frame.position.y-=l*68;
  head.position.set(13*catchUp,60+10*fr,-105.85-43*fr);
- foot.position.set(0,20+15*fr,103.95+40*fr);
+ foot.position.set(0,20+15*fr,104.4+40*fr);
  for(let i of [0,1]){
  let sign=i*2-1;
- walls[i].position.set(sign*(83.8+41*fr),20+18*fr,0);
+ walls[i].position.set(sign*(83.6+41*fr),20+18*fr,0);
  boards[i].position.set(sign*6*catchUp,5.75+6*fr,sign*(51.2+10*fr));
  }
  cross.position.y=16.3+18*fr;
@@ -1131,7 +1131,7 @@ function icon(k){return '<svg viewBox="0 0 24 24" fill="none" stroke="currentCol
 $$('[data-ico]').forEach(x=>x.insertAdjacentHTML('afterbegin',icon(x.dataset.ico)));
 const byMode=k=>$('#controls button[data-mode="'+k+'"]');
 const list={
- parts:[['Изголовье','Частая каретная стяжка с пуговицами по всей спинке. Высота 110 см, удобно опереться с книгой.'],["Царги со стяжкой", "Стяжка с пуговицами продолжается на изножье и боковых царгах."],['Основание','Два ряда гнутых ламелей слегка пружинят под матрасом.'],['Бельевой короб','Поперечная перегородка разделяет пространство для хранения на две секции.']],
+ parts:[['Изголовье','Частая каретная стяжка с пуговицами по всей спинке. Высота 110 см, удобно опереться с книгой.'],["Царги со стяжкой", "На изножье и боковых царгах такая же глубокая стяжка, как на изголовье. Толщина царг 7 см."],['Основание','Два ряда гнутых ламелей слегка пружинят под матрасом.'],['Бельевой короб','Поперечная перегородка разделяет пространство для хранения на две секции.']],
  layers:[['Стёганый чехол','Мягкий трикотаж с объёмной стёжкой и тонким слоем пенополиуретана.'],['Eco Foam · 40 мм','Упругую пену толщиной 4 см уложили с обеих сторон пружинного блока.'],['Термовойлок','Два плотных слоя отделяют мягкую пену от пружин.'],['Пружины Multi','Каждая пружина движется в своём кармане. В разрезе видны отдельные витки.']]
 };
 let mode='home',movie=false,paused=false,sceneName='',movieTime=0,moved=false,transition=null,manual=false,drag=false,showPins=0;
@@ -1174,7 +1174,7 @@ function paintUI(){
  }else if(mode==='cloth'){
  content=writeStory('Обивка','<span data-f="title">'+fabric.title+'</span>','<div class="spec">'+tones()+'<span data-f="name">'+fabric.name+'</span></div><p data-f="text" style="max-width:20em">'+fabric.text+'</p>'+txtButton('К кровати','home'))
  }else if(mode==='size'){
- content=writeStory('Габариты','Размеры <br><em>кровати</em>','<p>Спальное место 160 × 200 см.<br>Общая длина 216 см.<br>Общая ширина 174 см.<br>Изголовье 110 см, толщина 10 см.<br>Царги высотой 30 см, толщиной 6 см.</p>'+txtButton('Скрыть размеры','home'))
+ content=writeStory('Габариты','Размеры <br><em>кровати</em>','<p>Спальное место 160 × 200 см.<br>Общая длина 216 см.<br>Общая ширина 174 см.<br>Изголовье 110 см, толщина 10 см.<br>Царги высотой 30 см, толщиной 7 см.</p>'+txtButton('Скрыть размеры','home'))
  }else if(mode==='soft'){
  content=writeStory('Лакстон Классик','Мягкое <br><em>касание</em>','<p>Матрас средней жёсткости. Нажмите на стёжку, чтобы увидеть, как она прогибается и восстанавливает форму.</p>'+txtButton('Повторить нажатие','again','reset'))
  }else if(list[mode]){
@@ -1327,7 +1327,7 @@ function framing(q){
  function bounds(obj,w,h,d,x=0,y=0,z=0){
  for(let a of [-1,1])for(let b of [-1,1])for(let c of [-1,1])points.push(V(x+a*w*.5,y+b*h*.5,z+c*d*.5).applyMatrix4(obj.matrixWorld))
  }
- bounds(head,174,110,10);bounds(foot,174,30,6.5);walls.forEach(g=>bounds(g,202,30,6));
+ bounds(head,174,110,10);bounds(foot,174,30,7);walls.forEach(g=>bounds(g,202,30,7));
  bounds(matt,160,nodes[0].position.y-nodes[6].position.y+1.6,200,0,12.5);
  const blendL=ss(.07,.67,q.peel);
  let center=V(0,mix(53+25*q.apart+23*q.open,113,blendL),-2);
