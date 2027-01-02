@@ -59,6 +59,7 @@ p{font-size:clamp(14px,1.11vw,21px);line-height:1.58;margin:1.2em 0;color:#57514
 .tones button:not([aria-pressed=true]):hover .swatch{box-shadow:0 0 0 2.5px #f6f3eb,0 0 0 4px #39342b88}
 .tones{display:grid;grid-template-columns:repeat(7,1.75em);gap:10px 13px;order:9;width:100%}
 .spec{flex-wrap:wrap;row-gap:12px}
+@media(min-width:831px) and (max-width:1180px) and (min-aspect-ratio:1/1){.tones{gap:9px 6px}#story [data-f=text]{max-width:15em!important}}
 @media(max-width:830px),(max-aspect-ratio:1/1){.tones{grid-template-columns:repeat(10,auto);justify-content:space-between;gap:10px 0}}
 .fabricname{text-decoration:underline;text-decoration-color:#a49a8b;text-decoration-thickness:1px;text-underline-offset:5px}
 .play,.textbutton{font-size:clamp(14px,1vw,20px);font-weight:500;gap:13px;margin-top:clamp(24px,5.3vh,70px)}
@@ -325,8 +326,9 @@ const fabrics=[
  {"id": "diva-36", "name": "Diva 36", "tint": 10051940, "chip": [153, 97, 100], "calm": 0, "title": "Diva <em>36</em>", "tone": "Розовый", "text": "Мягкий велюр с коротким ворсом: на свету светлеет, у швов становится глубже.", "order": "Велюр Diva 36, розовый", "ask": "в велюре Diva 36 (розовый)"}
 ];
 for(let f of fabrics)f.image=paint(210,210,c=>{let d=c.createImageData(210,210),k=.38;for(let i=0;i<210;i++)for(let j=0;j<210;j++){let g=(18*sin(i/17+.35*sin(j/60))+60*(rnd()-.5)+60*(rnd()-.5)+10-i*.095)*k;d.data.set([f.chip[0]+g,f.chip[1]+g,f.chip[2]+g,255],(i*210+j)*4)}c.putImageData(d,0,0)}).toDataURL();
-// Начальный цвет можно задать в адресе: ?color=diva-15
-let fabric=fabrics.find(f=>f.id===new URLSearchParams(location.search).get('color'))||fabrics[0];
+// Начальный цвет можно задать в адресе: ?color=diva-15. Старые названия цветов ведут к ближайшему оттенку.
+const asked=new URLSearchParams(location.search).get('color'),former={};
+let fabric=fabrics.find(f=>f.id===(former[asked]||asked))||fabrics.find(f=>f.id==='diva-2');
 const florals=tile(paint(1024,1024,c=>{
  c.fillStyle='#fffeff';c.fillRect(0,0,1024,1024);
  function stroke(path,w,col){c.strokeStyle=col;c.lineWidth=w;c.lineCap='round';c.stroke(new Path2D(path))}
