@@ -42,6 +42,7 @@
 - `naomi.html`: Наоми, серая, мятная (`?color=mint`) или какао (`?color=cocoa`)
 - `dontika-premium.html`: Донтика Премиум
 - `berlin-premium.html`: Берлин Премиум
+- `veneciya.html`: Венеция, изумрудная или кремовая (`?color=cream`)
 - `veneciya-premium.html`: Венеция Премиум
 - `versal-premium.html`: Версаль Премиум
 - `feliciya.html`: Фелиция

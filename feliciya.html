@@ -616,7 +616,7 @@ function tufting(o,w,h){
  function depth(x,y){
  let D=fold(x,y);if(kind=='b')return D;
  let j=clip(Math.round((y-y0)/b),0,rows-1),gx=kind!='d'?gap(x,x0,a,n):cap&&!j?gap(x,xB,a,cap):row(j,x),r=Math.hypot(gx,y-y0-j*b);
- if(!deep||kind!='d')return max(D,1-S((r-.85)/2.1));
+ if(!deep||kind!='d'&&!o.pit)return max(D,1-S((r-.85)/2.1));
  // Пуговица утоплена: узкая глубокая ямка и мелкие заломы вокруг неё.
  return max(D+.05*exp(-r/3)*S((r-1.2)/1.5)*(1-S((r-2)/2.8))*sin(8*Math.atan2(y-y0-j*b,gx+.001)+1),1.14*(1-S((r-.95)/2.2)))
  }
@@ -658,7 +658,7 @@ function tufting(o,w,h){
  }
  }
  function along(e){let hor=abs(e.p[1]-e.q[1])<.01,l=(hor?xs:ys),p=hor?0:1,r=l.map(v=>(v-e.p[p])/(e.q[p]-e.p[p]));return r[0]>r[r.length-1]?r.reverse():r}
- const buttons=(parent,surface,m,un)=>bare||knobs(parent,surface,m,un,list.filter(p=>p[1]<=Y1-2),kind=='d'&&deep?1.05:1.15);
+ const buttons=(parent,surface,m,un)=>bare||knobs(parent,surface,m,un,list.filter(p=>p[1]<=Y1-2),(kind=='d'||o.pit)&&deep?1.05:1.15);
  out.depth=depth;out.front=front;out.along=along;out.buttons=buttons;out.fine=kind=='d'&&deep;return out
 }
 
