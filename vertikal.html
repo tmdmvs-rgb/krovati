@@ -657,15 +657,17 @@ function panel(parent,w,h,d,seams,back,plain=0){
  let ex=(x-clip(x,A,w-A))/A,ey=(y-clip(y,B,h-B))/B;[ex,ey]=[ex*sqrt(1-ey*ey/2)/A,ey*sqrt(1-ex*ex/2)/B];if(f.butt&&ey)ex=0;let L=Math.hypot(ex,ey);
  return L>1e-6?[ex/L,ey/L]:[0,0]
  }
+ // За матрасом секции плавно сходят на нет, ниже царг ткань гладкая.
+ const flat=y=>h>50?S((y-h+33)/7):0;
  for(let poly of polys){
  const n=poly.length,edges=poly.map((p,i)=>{
  let q=poly[(i+1)%n],dx=q[0]-p[0],dy=q[1]-p[1],len=Math.hypot(dx,dy);
  return {p,q,len,seam:p[2],nx:-dy/len,ny:dx/len}
  });
  const seamsHere=edges.filter(e=>e.seam),far=(e,x,y)=>max(0,(x-e.p[0])*e.nx+(y-e.p[1])*e.ny);
- const near=(x,y)=>seamsHere.reduce((m,e)=>min(m,far(e,x,y)),99);
+ const near=(x,y)=>seamsHere.reduce((m,e)=>min(m,far(e,x,y)),99)+60*flat(y);
  // Подушка вкатывается в шов по четверти эллипса и плавно поднимается к середине.
- const rise=(x,y)=>seamsHere.reduce((m,e)=>{let k=far(e,x,y);return m*(f.soft?1-.5*arc(1-min(1,k/f.roll))-.5*exp(-k/f.fall):1-.52*arc(1-min(1,k/f.roll))-.48*exp(-k/8))},1);
+ const rise=(x,y)=>mix(seamsHere.reduce((m,e)=>{let k=far(e,x,y);return m*(f.soft?1-.5*arc(1-min(1,k/f.roll))-.5*exp(-k/f.fall):1-.52*arc(1-min(1,k/f.roll))-.48*exp(-k/8))},1),1,flat(y));
  // Ткань на мягком поролоне лежит чуть неровно: у шва собирается, к середине расправляется.
  const loose=(x,y,s)=>f.soft?S(s/2)*S(min(x,w-x,y)/6)*(.09*sin(x*.17+y*.11+1.3*sin(y*.09))+.07*sin(y*.21-x*.12+1.1*sin(x*.08))+.05*exp(-s/4)*sin(x*.62+y*.55+sin(x*.3))):0;
  function plan(x,y,s,fade=1){
@@ -709,7 +711,7 @@ function panel(parent,w,h,d,seams,back,plain=0){
  // Торец, прижатый к соседней детали, освещаем как лицо: иначе на стыке появляется светлая нитка.
  if(f.butt&&min(x,w-x)<1){m.x=0;if(m.z<.05)m.z=.05}
  m.normalize();
- v.push(p[0],p[1],p[2]);nor.push(m.x,m.y,m.z);uv.push(f.butt?min(p[3],min(x,w-x)*1.6+.12):p[3],nap);
+ v.push(p[0],p[1],p[2]);nor.push(m.x,m.y,m.z);uv.push(f.butt?min(p[3],min(x,w-x)*1.6+.12):p[3],nap*(1-flat(y)));
  if(k<N&&i<cnt)gridIndex(start+k*(cnt+1)+i,cnt+1,idx,true);
  }
  }
@@ -727,7 +729,7 @@ function panel(parent,w,h,d,seams,back,plain=0){
  v.push(X-nx*pull-w/2,h/2-Y+ny*pull,z);
  let m=V(nx*sqrt(max(.02,1-t*t)),-ny*sqrt(max(.02,1-t*t)),.12*(1-q)-t).normalize();
  let end=f.butt&&abs(e.p[0]-e.q[0])<.01;if(end)m.set(0,0,1);
- nor.push(m.x,m.y,m.z);uv.push(end?.9:mix(s,99,ease),nap);
+ nor.push(m.x,m.y,m.z);uv.push(end?.9:mix(s,99,ease),nap*(1-flat(y)));
  if(k<rows&&i<c)gridIndex(base+k*(c+1)+i,c+1,idx);
  }
  }

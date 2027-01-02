@@ -591,7 +591,7 @@ function connect(obj,a,b){let delta=b.clone().sub(a);obj.position.lerpVectors(a,
 function cable(par,points,r,m){return mesh(par,new T.TubeGeometry(new T.CatmullRomCurve3(points),32,r,8),m)}
 const steel=mat(0xe4e3df,6),silver=mat(0xf8f8f6,6),gun=mat(0x747677,6),dark=mat(0x222020),lining=mat(0x2e2d2e,7),wood=mat(0xdcc39d,5),board=mat(0xb8a38c,8),taupe=mat(0x978777,7),plateMat=mat(0xa6aaac,0,[1,1,1],true),rubber=mat(0xa3a8a4),bracketMat=mat(0x9a9d9f);
 const bed=group(),base=group(bed),frame=group(bed),slats=group(frame),matt=group(),boards=[],walls=[];
-const head=group(base,0,60,-104.35),foot=group(base,0,20,103.95),cross=group(base,0,16.3,0);
+const head=group(base,0,60,-108.35),foot=group(base,0,20,103.95),cross=group(base,0,16.3,0);
 // Мягкая панель с косыми швами. Швы заданы по выпрямленным фотографиям: [x сверху, x снизу] либо [x1,y1,x2,y2] в см от левого верхнего угла.
 // Лицевая сторона режется прямыми на выпуклые многоугольники, каждый становится отдельной подушкой.
 function splitPoly(poly,[ax,ay,bx,by]){
@@ -611,11 +611,11 @@ const upholstery=[];
 const arc=t=>1-sqrt(max(0,1-t*t));
 // Сечения сняты с фотографий: [ширина скругления, глубина]. Царга в разрезе похожа на валик, изголовье мягче по краям.
 // Угол изножья повторяет сечение боковой царги (2,1 × 3,2 см), чтобы верх сходился без ступеньки.
-const footShape={top:[1.6,1],low:[14,.5],foot:[.8,.5],side:[1.3,.9],rc:[1,1.6],rb:[.7,.8],crown:1.35,roll:3,front:.2,notch:.12,back:.36};
+const footShape={top:[.8,.6],low:[14,.5],foot:[.8,.5],side:[.8,.6],rc:[.7,.7],rb:[.6,.6],crown:1.35,roll:3,front:.2,notch:.12,back:.36};
 // Боковая царга стыкуется с изножьем и изголовьем плоским торцом, поэтому по концам почти не скруглена.
 const sideShape={...footShape,side:[.35,.18],rc:[.3,.3],rb:[.3,.3],low:[14,.2],butt:1};
 // Изголовье по видео: толстый поролон, грани надуты от шва до середины, кромка круглая.
-const headShape={top:[2.2,1.4],low:[4,.1],foot:[1,.6],side:[2.2,1.4],rc:[1.7,1.7],rb:[.8,.8],crown:1.9,roll:4,front:.35,notch:.2,back:1.3,soft:1};
+const headShape={top:[.9,.7],low:[4,.1],foot:[1,.6],side:[.9,.7],rc:[.8,.8],rb:[.8,.8],crown:1.9,roll:4,front:.35,notch:.2,back:1.3,soft:1};
 function panel(parent,w,h,d,seams,back,plain=0){
  const f=h>50?headShape:w>190?sideShape:footShape,RR=y=>y<h/2?f.rc:f.rb,front=d/2+f.front,rear=-d/2+.1,hv=h-plain;
  // Третье число у вершины: 1, если ребро от неё к следующей является швом, 0 для внешнего края.
@@ -686,7 +686,7 @@ function panel(parent,w,h,d,seams,back,plain=0){
  // Торец, прижатый к соседней детали, освещаем как лицо: иначе на стыке появляется светлая нитка.
  if(f.butt&&min(x,w-x)<1){m.x=0;if(m.z<.05)m.z=.05}
  m.normalize();
- v.push(p[0],p[1],p[2]);nor.push(m.x,m.y,m.z);uv.push(f.butt?min(p[3],min(x,w-x)*1.6+.12):p[3],nap);
+ v.push(p[0],p[1],p[2]);nor.push(m.x,m.y,m.z);uv.push(min(p[3],.02+1.3*max(0,min(x,w-x,y,h-y)-.5)),nap);
  if(k<N&&i<cnt)gridIndex(start+k*(cnt+1)+i,cnt+1,idx,true);
  }
  }
@@ -704,27 +704,39 @@ function panel(parent,w,h,d,seams,back,plain=0){
  v.push(X-nx*pull-w/2,h/2-Y+ny*pull,z);
  let m=V(nx*sqrt(max(.02,1-t*t)),-ny*sqrt(max(.02,1-t*t)),.12*(1-q)-t).normalize();
  let end=f.butt&&abs(e.p[0]-e.q[0])<.01;if(end)m.set(0,0,1);
- nor.push(m.x,m.y,m.z);uv.push(end?.9:mix(s,99,ease),nap);
+ nor.push(m.x,m.y,m.z);uv.push(end?.9:.02+1.3*max(0,q*(a[2]-rear)-.5),nap);
  if(k<rows&&i<c)gridIndex(base+k*(c+1)+i,c+1,idx);
  }
  }
  }
  }
- // Кант: тонкий шнур в той же ткани по кромке.
- const cord=(x0,y0,x1,y1)=>{
- let q=[],r=1.1;
- q.push([x0,y1]);for(let i=0;i<=24;i++)q.push([x0,mix(y1,y0+r,(i+1)/25)]);
- for(let i=1;i<8;i++){let a=i/8*pi/2;q.push([x0+r-r*cos(a),y0+r-r*sin(a)])}
- for(let i=0;i<=40;i++)q.push([mix(x0+r,x1-r,i/40),y0]);
- for(let i=1;i<8;i++){let a=i/8*pi/2;q.push([x1-r+r*sin(a),y0+r-r*cos(a)])}
- for(let i=0;i<=24;i++)q.push([x1,mix(y0+r,y1,i/25)]);q.push([x1,y1]);
- let path=new T.CurvePath(),P=q.map(([x,y])=>V(x-w/2,h/2-y,front-.42));for(let i=1;i<P.length;i++)if(P[i].distanceTo(P[i-1])>1e-4)path.add(new T.LineCurve3(P[i-1],P[i]));
- let g=new T.TubeGeometry(path,420,.36,8),a=g.attributes.uv;for(let i=0;i<a.count;i++)a.setXY(i,3,0);mesh(parent,g,cloth)
+ // Шов по контуру: плотный рубчик той же ткани, замкнутый по всему краю.
+ const welt=(q,closed)=>{
+ let P=[],N=10,r=.66,v=[],uv=[],nor=[],idx=[];
+ q.forEach((a,i)=>{if(!closed&&i===q.length-1){P.push(a);return}let b=q[(i+1)%q.length],c=max(1,Math.ceil(a.distanceTo(b)/3));for(let k=0;k<c;k++)P.push(a.clone().lerp(b,k/c))});
+ if(closed)P.push(P[0].clone());
+ let n=P.length,up=closed?V(0,0,1):V(0,1,0);
+ P.forEach((p,i)=>{
+ let t=(closed?P[(i+1)%(n-1)]:P[min(n-1,i+1)]).clone().sub(closed?P[(i-1+n-1)%(n-1)]:P[max(0,i-1)]).normalize(),o=up.clone().cross(t),rr=r*(1+.05*sin(i*1.9)+.04*sin(i*.83));
+ for(let k=0;k<=N;k++){let a=k/N*2*pi,m=o.clone().multiplyScalar(cos(a)).addScaledVector(up,sin(a));v.push(p.x+m.x*rr,p.y+m.y*rr,p.z+m.z*rr);nor.push(m.x,m.y,m.z);uv.push(3,0);
+ if(i<n-1&&k<N){let j=i*(N+1)+k;idx.push(j,j+1,j+N+1,j+1,j+N+2,j+N+1)}}
+ });
+ mesh(parent,makeGeo(v,idx,uv,nor),cloth)
  };
- if(plain){cord(.3,.3,86.45,h-.4);cord(87.55,.3,w-.3,h-.4)}else cord(.3,.3,w-.3,h-1.4);
+ const loop=(x0,y0,x1,y1)=>{
+ let q=[],r=.8,add=(x,y)=>q.push(V(x-w/2,h/2-y,front-.2-f.low[1]*pow(clip(1-(h-y)/f.low[0]),2)));
+ for(let [cx,cy,a0] of [[x0+r,y0+r,pi],[x1-r,y0+r,1.5*pi],[x1-r,y1-r,0],[x0+r,y1-r,.5*pi]]){for(let i=0;i<=6;i++){let a=a0+i/6*pi/2;add(cx+r*cos(a),cy+r*sin(a))}
+ if(a0===1.5*pi)for(let y=4;y<h-3;y+=3)add(x1,y);if(a0===.5*pi)for(let y=h-4;y>3;y-=3)add(x0,y)}
+ welt(q,true)
+ };
+ const e0=f.butt?.5:.12;
+ if(plain){loop(.12,.12,w/2-.5,h-.3);loop(w/2+.5,.12,w-.12,h-.3);
+ // Между половинами шов переходит на верхний торец и идёт до задней стенки.
+ for(let x of [-.5,.5])welt([V(x,h/2-.1,front-.4),V(x,h/2-.1,rear+.6)],false)
+ }else loop(e0,.12,w-e0,h-.3);
  return mesh(parent,makeGeo(v,idx,uv,nor),cloth);
 }
-panel(head,174,110,6.8,{"polys": [[[0, 0, 0], [87, 0, 3], [87, 80, 1], [0, 80, 0]], [[87, 0, 0], [174, 0, 0], [174, 80, 1], [87, 80, 3]]]},null,30);
+panel(head,174,110,14.8,{"polys": [[[0, 0, 0], [87, 0, 3], [87, 80, 1], [0, 80, 0]], [[87, 0, 0], [174, 0, 0], [174, 80, 1], [87, 80, 3]]]},null,30);
 panel(foot,174,30,6,[],lining);
 box(cross,161,19.5,3.8,lining,0,0,0,.35);
 for(let s of [-1,1]){
@@ -732,7 +744,7 @@ for(let s of [-1,1]){
  let shelf=group(base,0,5.75,s*51.2);boards.push(shelf);
  box(shelf,162,1.4,100.5,board,0,0,0,.22);
 }
-box(head,161.2,24,1.6,lining,0,-42.6,3.9,.2);
+box(head,161.2,24,1.6,lining,0,-42.6,7.9,.2);
 // Крепёж сделан по фотографиям и видео. Детали одного узла сварены в одну сетку, чтобы не нагружать телефон.
 function weld(parent,parts,m){
  let v=[],uv=[],no=[],idx=[],at=new T.Vector3(),turn=new T.Matrix3();
@@ -793,7 +805,7 @@ function cornerAngle(parent,o,a,b){
  let bump=new T.SphereGeometry(1,16,10);parts.push([bump,nodeBasis(o,a,b).multiply(new T.Matrix4().makeScale(.95,.5,.95))]);
  weld(parent,parts,zinc);weld(parent,nuts,boltMat)
 }
-const IN=V(0,0,-1),OUT=V(0,0,1),wallF=-3.19,wallH=4.7;
+const IN=V(0,0,-1),OUT=V(0,0,1),wallF=-3.19,wallH=8.7;
 shelfMid(foot,V(0,TOP,wallF),V(1,0,0),IN);
 for(let s of [-1,1]){
  const side=V(-s,0,0);
@@ -1006,8 +1018,8 @@ const shadow=mesh(scene,new T.PlaneGeometry(900,900),new T.ShaderMaterial({
  float soft(vec2 pos,vec2 size,float blur){vec2 k=.5*(erfv((pos+size)/blur)-erfv((pos-size)/blur));return k.x*k.y;}
  void main(){
  vec2 xz=p.xz+vec2(0.,2.);
- float oc=(1.-.45*soft(xz,vec2(86.5,106.5),2.6))*(1.-.50*soft(xz,vec2(86.5,106.5),7.));
- oc*=1.-.40*soft(xz-vec2(4.,-3.),vec2(86.,106.),15.);
+ float oc=(1.-.45*soft(xz+vec2(0.,4.),vec2(86.5,110.5),2.6))*(1.-.50*soft(xz+vec2(0.,4.),vec2(86.5,110.5),7.));
+ oc*=1.-.40*soft(xz-vec2(4.,-7.),vec2(86.,110.),15.);
  oc*=1.-.26*soft(xz-vec2(15.,-11.),vec2(88.,106.),36.);
  oc*=1.-.17*soft(xz-vec2(34.,-26.),vec2(92.,104.),72.);
  oc*=1.-.15*soft(xz-vec2(46.,-128.),vec2(86.,26.),52.);
@@ -1041,7 +1053,7 @@ function arrange(q){
  frame.position.set(0,mid+46*pad,cen-6*pad);frame.rotation.x=-angle;
  slats.position.y=10*catchUp;
  base.position.y=-l*68;frame.position.y-=l*68;
- head.position.set(13*catchUp,60+10*fr,-104.35-43*fr);
+ head.position.set(13*catchUp,60+10*fr,-108.35-43*fr);
  foot.position.set(0,20+15*fr,103.95+40*fr);
  for(let i of [0,1]){
  let sign=i*2-1;
@@ -1100,7 +1112,7 @@ function icon(k){return '<svg viewBox="0 0 24 24" fill="none" stroke="currentCol
 $$('[data-ico]').forEach(x=>x.insertAdjacentHTML('afterbegin',icon(x.dataset.ico)));
 const byMode=k=>$('#controls button[data-mode="'+k+'"]');
 const list={
- parts:[['Изголовье','Две большие ровные части с кантом по краю. Высота 110 см, удобно опереться с книгой.'],['Гладкие царги','Мягкая обивка без швов закрывает изножье и боковые стенки.'],['Основание','Два ряда гнутых ламелей слегка пружинят под матрасом.'],['Бельевой короб','Поперечная перегородка разделяет пространство для хранения на две секции.']],
+ parts:[['Изголовье','Две большие ровные части, по контуру проходит выпуклый шов. Высота 110 см, толщина 15 см, удобно опереться с книгой.'],['Гладкие царги','Мягкая обивка без швов закрывает изножье и боковые стенки.'],['Основание','Два ряда гнутых ламелей слегка пружинят под матрасом.'],['Бельевой короб','Поперечная перегородка разделяет пространство для хранения на две секции.']],
  layers:[['Стёганый чехол','Мягкий трикотаж с объёмной стёжкой и тонким слоем пенополиуретана.'],['Eco Foam · 40 мм','Упругую пену толщиной 4 см уложили с обеих сторон пружинного блока.'],['Термовойлок','Два плотных слоя отделяют мягкую пену от пружин.'],['Пружины Multi','Каждая пружина движется в своём кармане. В разрезе видны отдельные витки.']]
 };
 let mode='home',movie=false,paused=false,sceneName='',movieTime=0,moved=false,transition=null,manual=false,drag=false,showPins=0;
@@ -1146,7 +1158,7 @@ function paintUI(){
  }else if(mode==='cloth'){
  content=writeStory('Обивка','<span data-f="title">'+fabric.title+'</span>','<div class="spec">'+tones()+'<span data-f="tone">'+fabric.tone+'</span></div><p data-f="text" style="max-width:20em">'+fabric.text+'</p>'+txtButton('К кровати','home'))
  }else if(mode==='size'){
- content=writeStory('Габариты','Размеры <br><em>кровати</em>','<p>Спальное место 160 × 200 см.<br>Общая длина 216 см.<br>Общая ширина 174 см.<br>Изголовье 110 см, толщина 7 см.<br>Царги высотой 30 см, толщиной 6 см.</p>'+txtButton('Скрыть размеры','home'))
+ content=writeStory('Габариты','Размеры <br><em>кровати</em>','<p>Спальное место 160 × 200 см.<br>Общая длина 224 см.<br>Общая ширина 174 см.<br>Изголовье 110 см, толщина 15 см.<br>Царги высотой 30 см, толщиной 6 см.</p>'+txtButton('Скрыть размеры','home'))
  }else if(mode==='soft'){
  content=writeStory('Лакстон Классик','Мягкое <br><em>касание</em>','<p>Матрас средней жёсткости. Нажмите на стёжку, чтобы увидеть, как она прогибается и восстанавливает форму.</p>'+txtButton('Повторить нажатие','again','reset'))
  }else if(list[mode]){
@@ -1300,7 +1312,7 @@ function framing(q){
  function bounds(obj,w,h,d,x=0,y=0,z=0){
  for(let a of [-1,1])for(let b of [-1,1])for(let c of [-1,1])points.push(V(x+a*w*.5,y+b*h*.5,z+c*d*.5).applyMatrix4(obj.matrixWorld))
  }
- bounds(head,174,110,7);bounds(foot,174,30,6.5);walls.forEach(g=>bounds(g,202,30,6));
+ bounds(head,174,110,15);bounds(foot,174,30,6.5);walls.forEach(g=>bounds(g,202,30,6));
  bounds(matt,160,nodes[0].position.y-nodes[6].position.y+1.6,200,0,12.5);
  const blendL=ss(.07,.67,q.peel);
  let center=V(0,mix(53+25*q.apart+23*q.open,113,blendL),-2);
@@ -1356,7 +1368,7 @@ function markers(q){
  for(let [u,v] of [[x,y],[a,b]])html+='<circle cx="'+u+'" cy="'+v+'" r="3" fill="#6d5741" stroke="#fff"/>';
  html+='<g transform="translate('+midX+','+midY+')"><rect x="'+(-w/2)+'" y="-13" width="'+w+'" height="26" rx="13" fill="#fffdf8"/><text font-size="13" fill="#41392f" text-anchor="middle" y="4.6">'+txt+'</text></g>'
  }
- line(V(105,4,-108),V(105,4,108),'216 см',2);
+ line(V(105,4,-116),V(105,4,108),'224 см',2);
  line(V(-87,124,-106),V(87,124,-106),'174 см');
  line(V(96,5,-107),V(96,115,-107),'110 см',1);
  line(V(97,5,108),V(97,35,108),'30 см',1);
