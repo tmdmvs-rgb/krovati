@@ -590,7 +590,7 @@ const footShape={top:[.65,.5],low:[8,.1],foot:[.5,.3],side:[.5,.4],rc:[.5,.65],r
 // Боковая царга стыкуется с изножьем и изголовьем плоским торцом, поэтому по концам почти не скруглена.
 const sideShape={...footShape,side:[.35,.18],rc:[.3,.3],rb:[.3,.3],low:[8,.1],butt:1};
 // Изголовье по видео: толстый поролон, грани надуты от шва до середины, кромка круглая.
-const headShape={top:[.75,.6],low:[4,.05],foot:[.5,.4],side:[.75,.6],rc:[.65,.65],rb:[.5,.5],crown:.8,roll:1.9,front:0,notch:.1,back:.45,soft:1};
+const headShape={top:[1.5,1],low:[4,.05],foot:[.5,.4],side:[1.3,.9],rc:[1.1,1.1],rb:[.5,.5],crown:1.9,roll:4.4,front:.1,notch:.22,back:.45,soft:1};
 function panel(parent,w,h,d,seams,back,plain=0){
  const f=h>50?headShape:w>190?sideShape:footShape,RR=y=>y<h/2?f.rc:f.rb,front=d/2+f.front,rear=-d/2+.1,hv=h-plain;
  // Третье число у вершины: 1, если ребро от неё к следующей является швом, 0 для внешнего края.
