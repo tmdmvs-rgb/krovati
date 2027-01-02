@@ -57,6 +57,15 @@ p{font-size:clamp(14px,1.11vw,21px);line-height:1.58;margin:1.2em 0;color:#57514
 .tones button:after{content:'';position:absolute;inset:-7px -4px}
 .tones [aria-pressed=true] .swatch{box-shadow:0 0 0 2.5px #f6f3eb,0 0 0 4px #39342b}
 .tones button:not([aria-pressed=true]):hover .swatch{box-shadow:0 0 0 2.5px #f6f3eb,0 0 0 4px #39342b88}
+.tones{display:grid;grid-template-columns:repeat(7,1.75em);gap:10px 13px;order:9;width:100%}
+.spec{flex-wrap:wrap;row-gap:12px}
+.kinds{display:flex;order:8;width:100%;gap:6px}
+.kinds button{padding:.42em .95em;border-radius:99px;font-size:.86em;color:#4f4940;box-shadow:inset 0 0 0 1px #a49a8b80}
+.kinds button[aria-pressed=true]{background:#312c26;color:#fbf8f1;box-shadow:none}
+.kinds button:not([aria-pressed=true]):hover{background:#fffdf8}
+@media(min-width:831px) and (max-width:1180px) and (min-aspect-ratio:1/1){.tones{gap:9px 6px}#story [data-f=text]{max-width:15em!important}}
+@media(max-width:830px),(max-aspect-ratio:1/1){.tones{grid-template-columns:repeat(7,auto);justify-content:space-between;gap:10px 0}.kinds{width:auto;margin-left:auto}.kinds button{position:relative}.kinds button:after{content:"";position:absolute;inset:-7px 0}}
+@media(max-width:350px){.kinds button{font-size:.78em;padding:.42em .6em}.kinds{gap:4px}}
 .fabricname{text-decoration:underline;text-decoration-color:#a49a8b;text-decoration-thickness:1px;text-underline-offset:5px}
 .play,.textbutton{font-size:clamp(14px,1vw,20px);font-weight:500;gap:13px;margin-top:clamp(24px,5.3vh,70px)}
 .play i,.textbutton i{width:48px;height:48px;border-radius:100%;display:grid;place-items:center;border:1px solid #73655669;transition:background .25s,color .25s}
@@ -301,11 +310,25 @@ const grain=paint(160,160,c=>{let im=c.createImageData(160,160);for(let i=0;i<im
 $('#grain').style.backgroundImage='url('+grain.toDataURL()+')';
 // Обивка на выбор. tint: цвет ткани в сцене, chip: цвет образца, calm: насколько ровная поверхность (0: замшевые разводы, 1: гладкая матовая).
 const fabrics=[
- {"id": "blue", "name": "Синий", "tint": 2376314, "chip": [34, 64, 118], "calm": 0, "title": "Мягкий <br><em>велюр</em>", "text": "Насыщенный синий оттенок. На свету короткий ворс светлеет, а у швов уходит почти в чернильный.", "order": "Велюр, синий", "ask": "в синем велюре"}
+ {"id": "best-cream", "kind": "Бест", "twin": "best-cream", "name": "Бест cream", "tint": 13550256, "chip": [206, 194, 176], "calm": 0.6, "title": "Бест <em>cream</em>", "tone": "Кремовый", "text": "Мягкий микровелюр, 100% полиэстер. Выдерживает 80 000 циклов истирания.", "order": "Микровелюр Бест cream, кремовый", "ask": "в микровелюре Бест cream (кремовый)"},
+ {"id": "best-beige", "kind": "Бест", "twin": "best-beige", "name": "Бест beige", "tint": 11443586, "chip": [174, 157, 130], "calm": 0.22, "title": "Бест <em>beige</em>", "tone": "Бежевый", "text": "Мягкий микровелюр, 100% полиэстер. Выдерживает 80 000 циклов истирания.", "order": "Микровелюр Бест beige, бежевый", "ask": "в микровелюре Бест beige (бежевый)"},
+ {"id": "best-smoke", "kind": "Бест", "twin": "best-smoke", "name": "Бест smoke", "tint": 8483687, "chip": [129, 115, 103], "calm": 0, "title": "Бест <em>smoke</em>", "tone": "Дымчатый", "text": "Мягкий микровелюр, 100% полиэстер. Выдерживает 80 000 циклов истирания.", "order": "Микровелюр Бест smoke, дымчатый", "ask": "в микровелюре Бест smoke (дымчатый)"},
+ {"id": "best-koriza", "kind": "Бест", "twin": "best-koriza", "name": "Бест koriza", "tint": 8022361, "chip": [122, 105, 89], "calm": 0, "title": "Бест <em>koriza</em>", "tone": "Коричневый", "text": "Мягкий микровелюр, 100% полиэстер. Выдерживает 80 000 циклов истирания.", "order": "Микровелюр Бест koriza, коричневый", "ask": "в микровелюре Бест koriza (коричневый)"},
+ {"id": "best-cocoa", "kind": "Бест", "twin": "best-cocoa", "name": "Бест cocoa", "tint": 6642776, "chip": [101, 92, 88], "calm": 0, "title": "Бест <em>cocoa</em>", "tone": "Какао", "text": "Мягкий микровелюр, 100% полиэстер. Выдерживает 80 000 циклов истирания.", "order": "Микровелюр Бест cocoa, какао", "ask": "в микровелюре Бест cocoa (какао)"},
+ {"id": "best-coffee", "kind": "Бест", "twin": "best-coffee", "name": "Бест coffee", "tint": 4603708, "chip": [70, 63, 60], "calm": 0, "title": "Бест <em>coffee</em>", "tone": "Кофейный", "text": "Мягкий микровелюр, 100% полиэстер. Выдерживает 80 000 циклов истирания.", "order": "Микровелюр Бест coffee, кофейный", "ask": "в микровелюре Бест coffee (кофейный)"},
+ {"id": "best-silver", "kind": "Бест", "twin": "best-silver", "name": "Бест silver", "tint": 12893879, "chip": [196, 190, 183], "calm": 0.55, "title": "Бест <em>silver</em>", "tone": "Серебристый", "text": "Мягкий микровелюр, 100% полиэстер. Выдерживает 80 000 циклов истирания.", "order": "Микровелюр Бест silver, серебристый", "ask": "в микровелюре Бест silver (серебристый)"},
+ {"id": "best-grey", "kind": "Бест", "twin": "best-grey", "name": "Бест grey", "tint": 6776678, "chip": [103, 103, 102], "calm": 0, "title": "Бест <em>grey</em>", "tone": "Серый", "text": "Мягкий микровелюр, 100% полиэстер. Выдерживает 80 000 циклов истирания.", "order": "Микровелюр Бест grey, серый", "ask": "в микровелюре Бест grey (серый)"},
+ {"id": "best-graphite", "kind": "Бест", "twin": "best-graphite", "name": "Бест graphite", "tint": 5132113, "chip": [78, 79, 81], "calm": 0, "title": "Бест <em>graphite</em>", "tone": "Графитовый", "text": "Мягкий микровелюр, 100% полиэстер. Выдерживает 80 000 циклов истирания.", "order": "Микровелюр Бест graphite, графитовый", "ask": "в микровелюре Бест graphite (графитовый)"},
+ {"id": "best-blue", "kind": "Бест", "twin": "best-blue", "name": "Бест blue", "tint": 5201263, "chip": [79, 93, 111], "calm": 0, "title": "Бест <em>blue</em>", "tone": "Синий", "text": "Мягкий микровелюр, 100% полиэстер. Выдерживает 80 000 циклов истирания.", "order": "Микровелюр Бест blue, синий", "ask": "в микровелюре Бест blue (синий)"},
+ {"id": "best-ocean", "kind": "Бест", "twin": "best-ocean", "name": "Бест ocean", "tint": 6259330, "chip": [95, 130, 130], "calm": 0, "title": "Бест <em>ocean</em>", "tone": "Бирюзовый", "text": "Мягкий микровелюр, 100% полиэстер. Выдерживает 80 000 циклов истирания.", "order": "Микровелюр Бест ocean, бирюзовый", "ask": "в микровелюре Бест ocean (бирюзовый)"},
+ {"id": "best-forest", "kind": "Бест", "twin": "best-forest", "name": "Бест forest", "tint": 3556936, "chip": [54, 70, 72], "calm": 0, "title": "Бест <em>forest</em>", "tone": "Сине-зелёный", "text": "Мягкий микровелюр, 100% полиэстер. Выдерживает 80 000 циклов истирания.", "order": "Микровелюр Бест forest, сине-зелёный", "ask": "в микровелюре Бест forest (сине-зелёный)"},
+ {"id": "best-malahite", "kind": "Бест", "twin": "best-malahite", "name": "Бест malahite", "tint": 2702392, "chip": [41, 60, 56], "calm": 0, "title": "Бест <em>malahite</em>", "tone": "Малахитовый", "text": "Мягкий микровелюр, 100% полиэстер. Выдерживает 80 000 циклов истирания.", "order": "Микровелюр Бест malahite, малахитовый", "ask": "в микровелюре Бест malahite (малахитовый)"},
+ {"id": "best-mimosa", "kind": "Бест", "twin": "best-mimosa", "name": "Бест mimosa", "tint": 12686151, "chip": [193, 147, 71], "calm": 0.17, "title": "Бест <em>mimosa</em>", "tone": "Горчичный", "text": "Мягкий микровелюр, 100% полиэстер. Выдерживает 80 000 циклов истирания.", "order": "Микровелюр Бест mimosa, горчичный", "ask": "в микровелюре Бест mimosa (горчичный)"}
 ];
-for(let f of fabrics)f.image=paint(210,210,c=>{let d=c.createImageData(210,210),k=f.calm?.3:.8;for(let i=0;i<210;i++)for(let j=0;j<210;j++){let g=(18*sin(i/17+.35*sin(j/60))+60*(rnd()-.5)+60*(rnd()-.5)-i*.095)*k;d.data.set([f.chip[0]+g,f.chip[1]+g,f.chip[2]+g,255],(i*210+j)*4)}c.putImageData(d,0,0)}).toDataURL();
-// Начальный цвет можно задать в адресе: ?color=blue
-let fabric=fabrics.find(f=>f.id===new URLSearchParams(location.search).get('color'))||fabrics[0];
+for(let f of fabrics){let img;Object.defineProperty(f,'image',{get:()=>img||(img=paint(210,210,c=>{let d=c.createImageData(210,210),k=.38;for(let i=0;i<210;i++)for(let j=0;j<210;j++){let g=(18*sin(i/17+.35*sin(j/60))+60*(rnd()-.5)+60*(rnd()-.5)+10-i*.095)*k;d.data.set([f.chip[0]+g,f.chip[1]+g,f.chip[2]+g,255],(i*210+j)*4)}c.putImageData(d,0,0)}).toDataURL())})}
+// Начальный цвет можно задать в адресе: ?color=best-cream. Старые названия цветов ведут к ближайшему оттенку.
+const asked=new URLSearchParams(location.search).get('color'),former={"blue": "best-blue"};
+let fabric=fabrics.find(f=>f.id===(former[asked]||asked))||fabrics.find(f=>f.id==='best-blue');
 const florals=tile(paint(1024,1024,c=>{
  c.fillStyle='#fffeff';c.fillRect(0,0,1024,1024);
  function stroke(path,w,col){c.strokeStyle=col;c.lineWidth=w;c.lineCap='round';c.stroke(new Path2D(path))}
@@ -409,16 +432,26 @@ const frag=`
   rim=sat(dot(nn,normalize(vec3(.48,.52,-.72))));
   shade=.50+.25*sky+.64*key+.08*rim-.04*ramp(-54.,110.,wp.z)*(.5+.5*n.x);
   // Ворс, поглаженный в разные стороны.
-  detail+=(.17*hand+.11*pile2.b+.13*pile.b+.055*tc.y)*(1.-.62*calm);
-  ao*=1.-.30*exp(-s/(.32+.8*px))-.13*exp(-s*.6)-.17*exp(-s*.17);
+  detail+=(.07*hand+.07*pile2.b+.07*pile.b+.035*tc.y)*(1.-.45*calm);
+  // Мелкое зерно ворса: видно вблизи, издали сливается в ровный тон.
+  vec3 knit=texture2D(velourMap,vec2(fuv.x/15.,fuv.y/9.)+.13).rgb-.5;
+  detail+=.34*(knit.r+knit.g)*(1.-ramp(.06,.30,fwidth(fuv.y)))*(1.-.35*calm);
+  ao*=1.-.30*exp(-s/(.30+.8*px))-.17*exp(-s*.75)-.15*exp(-s*.2);
   ao*=.76+.24*ramp(3.,20.,wp.y);
   if(dims.y>40.){
    float bottom=55.5+max(0.,wp.z+101.)*lift*.6;
-   float occ=(1.-ramp(bottom-5.,bottom+15.,wp.y))*(1.-ramp(78.,86.,abs(wp.x)));
-   ao*=1.-.28*occ*(1.-apart)*(1.-peel)*(1.-lift*.72)*facing;
+   float side=(1.-ramp(74.,88.,abs(wp.x)))*(1.-apart)*(1.-peel)*(1.-lift*.72)*facing,up=max(0.,wp.y-bottom+2.);
+   ao*=1.-side*(.24*exp(-up*.34)+.13*exp(-up*.075));
+   // Белый матрас отражает свет на низ изголовья.
+   shade+=.045*side*exp(-up*.05)*ramp(0.,9.,up);
   }
   // Светлая ткань сама подсвечивает складки: тени легче и теплее.
-  ao=mix(ao,pow(ao,.5),calm);shade=mix(shade,1.04,.42*calm);tint2*=mix(vec3(1.),pow(vec3(ao),vec3(-.06,.06,.2)),calm);
+  shade=mix(shade,1.03,.30*calm);
+  // Свет несколько раз отражается внутри складки, поэтому тень остаётся цвета ткани, а не чернеет.
+  vec3 alb=pow(tint,vec3(2.2))*.92;float al=pow(ao,2.2);
+  vec3 mb=max(vec3(al),((al*(2.0404*alb-.3324)+(-4.7951*alb+.6417))*al+(2.7552*alb+.6903))*al);
+  tint2*=pow(mb,vec3(1./2.2))/max(ao,.02);
+  tint2=pow(tint2,vec3(1.+.30*sat(1.-shade)));
   // Светлая кромка велюра на скользящем взгляде, без глянца.
   float sheen=pow(sat(1.-nv2),2.6);
   spec+=(1.-.6*calm)*vec3(1.,.93,.88)*(.105*sheen*(.45+.8*key)+.012*(1.-nv2))*(1.+1.2*hand);
@@ -931,14 +964,17 @@ const shadow=mesh(scene,new T.PlaneGeometry(900,900),new T.ShaderMaterial({
   float sd=length(max(q,vec2(0.)))+min(max(q.x,q.y),0.);
   return 1.-smoothstep(-fade,fade,sd);
  }
+ // Тень прямоугольника от протяжённого источника света (свёртка с гауссовым пятном).
+ vec2 erfv(vec2 x){return sign(x)*sqrt(1.-exp(-1.2732*x*x));}
+ float soft(vec2 pos,vec2 size,float blur){vec2 k=.5*(erfv((pos+size)/blur)-erfv((pos-size)/blur));return k.x*k.y;}
  void main(){
  vec2 xz=p.xz+vec2(0.,2.);
- float oc=.22*boxBlur(xz-vec2(18.,-7.),vec2(97.,119.),47.);
- oc+=.20*boxBlur(xz-vec2(7.,-4.),vec2(90.,109.),23.);
- oc+=.36*boxBlur(xz,vec2(87.,108.),12.);
- oc+=.34*boxBlur(xz-vec2(0.,1.5),vec2(86.,106.),4.5);
- oc+=.1*boxBlur(xz-vec2(29.,-31.),vec2(96.,102.),61.);
- oc+=.09*boxBlur(xz-vec2(48.,-122.),vec2(84.,17.),51.);
+ float oc=(1.-.45*soft(xz,vec2(86.5,106.5),2.6))*(1.-.50*soft(xz,vec2(86.5,106.5),7.));
+ oc*=1.-.40*soft(xz-vec2(4.,-3.),vec2(86.,106.),15.);
+ oc*=1.-.26*soft(xz-vec2(15.,-11.),vec2(88.,106.),36.);
+ oc*=1.-.17*soft(xz-vec2(34.,-26.),vec2(92.,104.),72.);
+ oc*=1.-.15*soft(xz-vec2(46.,-128.),vec2(86.,26.),52.);
+ oc=1.-oc;
  oc+=.06*lift*boxBlur(xz-vec2(62.,-28.),vec2(104.,106.),56.);
  vec2 ft=abs(p.xz)-vec2(75.,92.);
  float feet=.48*boxBlur(ft,vec2(7.7,6.8),5.)+.54*boxBlur(ft,vec2(6.,5.6),.82);
@@ -948,7 +984,7 @@ const shadow=mesh(scene,new T.PlaneGeometry(900,900),new T.ShaderMaterial({
  pieces+=.1*boxBlur(vec2(xz.x,xz.y-143.),vec2(85.,8.),24.);
  oc=mix(min(.95,oc+feet),pieces,smoothstep(.02,.85,apart));
  oc=mix(oc,.17*boxBlur(xz,vec2(74.,94.),73.),smoothstep(.0,.56,peel));
- gl_FragColor=vec4(.12,.085,.055,min(.92,oc*1.04));
+ gl_FragColor=vec4(.155,.115,.085,min(.9,oc));
  }`,
  uniforms:shared,transparent:true,depthWrite:false
 }));
@@ -1033,11 +1069,14 @@ const list={
 let mode='home',movie=false,paused=false,sceneName='',movieTime=0,moved=false,transition=null,manual=false,drag=false,showPins=0;
 function txtButton(label,action,ico='back'){return '<button class="textbutton" data-do="'+action+'"><i>'+icon(ico)+'</i>'+label+'</button>'}
 const writeStory=(label,heading,detail)=>'<div class="copy"><div class="over">'+label+'</div><h2>'+heading+'</h2>'+detail+'</div>';
-const tones=()=>'<div class="tones" role="group" aria-label="Цвет обивки">'+fabrics.map(f=>'<button data-tone="'+f.id+'" title="'+f.name+'" aria-label="'+f.name+'" aria-pressed="'+(f===fabric)+'"><span class="swatch" style="background-image:url('+f.image+')"></span></button>').join('')+'</div>';
+const swatches=()=>fabrics.filter(f=>f.kind===fabric.kind).map(f=>'<button data-tone="'+f.id+'" title="'+f.name+'" aria-label="'+f.name+'" aria-pressed="'+(f===fabric)+'"><span class="swatch" style="background-image:url('+f.image+')"></span></button>').join('');
+const tones=()=>'<div class="tones" role="group" aria-label="Цвет обивки">'+swatches()+'</div>';
 let dye=null;
 const telegram=$('#telegram').href;
 function dress(f,instant){
+ let other=f.kind!==fabric.kind;
  fabric=f;
+ if(other){for(let g of $$('.tones'))g.innerHTML=swatches();for(let b of $$('[data-kind]'))b.setAttribute('aria-pressed',b.dataset.kind===f.kind)}
  dye=instant?null:{from:upholstery[0].uniforms.tint.value.clone(),calm:shared.calm.value,start:performance.now()};
  if(instant){for(let m of upholstery)m.uniforms.tint.value.set(f.tint);shared.calm.value=f.calm}
  for(let el of $$('#story [data-f]'))el.innerHTML=f[el.dataset.f];
@@ -1068,7 +1107,7 @@ function paintUI(){
  }else if(mode==='lift'){
  content=writeStory('Подъёмное основание','Место для <br><em>хранения</em>','<p>Два отделения под матрасом. В одном можно хранить бельё, в другом запасное одеяло и подушки.</p>'+txtButton('Опустить основание','home','down'))
  }else if(mode==='cloth'){
- content=writeStory('Обивка','<span data-f="title">'+fabric.title+'</span>','<div class="spec">'+tones()+'<span data-f="name">'+fabric.name+'</span></div><p data-f="text" style="max-width:20em">'+fabric.text+'</p>'+txtButton('К кровати','home'))
+ content=writeStory('Обивка','<span data-f="title">'+fabric.title+'</span>','<div class="spec">'+tones()+'<span data-f="tone">'+fabric.tone+'</span></div><p data-f="text" style="max-width:20em">'+fabric.text+'</p>'+txtButton('К кровати','home'))
  }else if(mode==='size'){
  content=writeStory('Габариты','Размеры <br><em>кровати</em>','<p>Спальное место 160 × 200 см.<br>Общая длина 216 см.<br>Общая ширина 174 см.<br>Изголовье 110 см, толщина 7 см.<br>Царги высотой 30 см, толщиной 6 см.</p>'+txtButton('Скрыть размеры','home'))
  }else if(mode==='soft'){
@@ -1088,6 +1127,7 @@ $('#offer').addEventListener('click',e=>{if(e.target===$('#offer')){let b=e.targ
 root.addEventListener('click',e=>{
  let button=e.target.closest('button');
  if(!button)return;
+ if(button.dataset.kind){if(button.dataset.kind!==fabric.kind)dress(fabrics.find(f=>f.id===fabric.twin));return}
  if(button.dataset.tone){dress(fabrics.find(f=>f.id===button.dataset.tone));return}
  if(button.dataset.pick!==undefined){pick(+button.dataset.pick);return}
  let k=button.dataset.do||button.dataset.mode;
