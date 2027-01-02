@@ -566,7 +566,7 @@ function connect(obj,a,b){let delta=b.clone().sub(a);obj.position.lerpVectors(a,
 function cable(par,points,r,m){return mesh(par,new T.TubeGeometry(new T.CatmullRomCurve3(points),32,r,8),m)}
 const steel=mat(0xe4e3df,6),silver=mat(0xf8f8f6,6),gun=mat(0x747677,6),dark=mat(0x222020),lining=mat(0x2e2d2e,7),wood=mat(0xdcc39d,5),board=mat(0xb8a38c,8),taupe=mat(0x978777,7),plateMat=mat(0xa6aaac,0,[1,1,1],true),rubber=mat(0xa3a8a4),bracketMat=mat(0x9a9d9f);
 const bed=group(),base=group(bed),frame=group(bed),slats=group(frame),matt=group(),boards=[],walls=[];
-const head=group(base,0,60,-104.35),foot=group(base,0,20,103.95),cross=group(base,0,16.3,0);
+const head=group(base,0,60,-102.85),foot=group(base,0,20,102.45),cross=group(base,0,16.3,0);
 // Мягкая панель с косыми швами. Швы заданы по выпрямленным фотографиям: [x сверху, x снизу] либо [x1,y1,x2,y2] в см от левого верхнего угла.
 // Лицевая сторона режется прямыми на выпуклые многоугольники, каждый становится отдельной подушкой.
 function splitPoly(poly,[ax,ay,bx,by]){
@@ -586,11 +586,11 @@ const upholstery=[];
 const arc=t=>1-sqrt(max(0,1-t*t));
 // Сечения сняты с фотографий: [ширина скругления, глубина]. Царга в разрезе похожа на валик, изголовье мягче по краям.
 // Угол изножья повторяет сечение боковой царги (2,1 × 3,2 см), чтобы верх сходился без ступеньки.
-const footShape={top:[3.2,2.1],low:[14,.5],foot:[.8,.5],side:[1.3,.9],rc:[2.1,3.2],rb:[.7,.8],crown:1.35,roll:3,front:.2,notch:.12,back:.36};
+const footShape={top:[1.9,1.35],low:[14,.3],foot:[.7,.4],side:[1,.7],rc:[1.35,1.9],rb:[.6,.7],crown:.8,roll:2.4,front:.2,notch:.12,back:.36};
 // Боковая царга стыкуется с изножьем и изголовьем плоским торцом, поэтому по концам почти не скруглена.
 const sideShape={...footShape,side:[.35,.18],rc:[.3,.3],rb:[.3,.3],low:[14,.2],butt:1};
 // Изголовье по видео: толстый поролон, грани надуты от шва до середины, кромка круглая.
-const headShape={top:[2.2,1.4],low:[4,.1],foot:[1,.6],side:[2.2,1.4],rc:[1.7,1.7],rb:[.8,.8],crown:2,roll:3.8,front:.35,notch:.2,back:1.3,soft:1};
+const headShape={top:[1.7,1.1],low:[4,.1],foot:[.9,.5],side:[1.7,1.1],rc:[1.4,1.4],rb:[.7,.7],crown:1.4,roll:3,front:.2,notch:.15,back:.9,soft:1};
 function panel(parent,w,h,d,seams,back,plain=0){
  const f=h>50?headShape:w>190?sideShape:footShape,RR=y=>y<h/2?f.rc:f.rb,front=d/2+f.front,rear=-d/2+.1,hv=h-plain;
  // Третье число у вершины: 1, если ребро от неё к следующей является швом, 0 для внешнего края.
@@ -679,7 +679,7 @@ function panel(parent,w,h,d,seams,back,plain=0){
  v.push(X-nx*pull-w/2,h/2-Y+ny*pull,z);
  let m=V(nx*sqrt(max(.02,1-t*t)),-ny*sqrt(max(.02,1-t*t)),.12*(1-q)-t).normalize();
  let end=f.butt&&abs(e.p[0]-e.q[0])<.01;if(end)m.set(0,0,1);
- nor.push(m.x,m.y,m.z);uv.push(end?.9:mix(s,99,ease),nap);
+ nor.push(m.x,m.y,m.z);uv.push(end?.9:mix(s,max(s,9),ease),nap);
  if(k<rows&&i<c)gridIndex(base+k*(c+1)+i,c+1,idx);
  }
  }
@@ -687,15 +687,15 @@ function panel(parent,w,h,d,seams,back,plain=0){
  }
  return mesh(parent,makeGeo(v,idx,uv,nor),cloth);
 }
-panel(head,174,110,6.8,[[33, 0, -37, 80], [68.5, 0, -1.5, 80], [103.5, 0, 33.5, 80], [138.5, 0, 68.5, 80], [173.5, 0, 103.5, 80], [209, 0, 139, 80], [244, 0, 174, 80]],null,30);
-panel(foot,174,30,6,[],lining);
+panel(group(head,0,-10,0),168,90,3.8,[[31.9, 0, -35.7, 60], [66.1, 0, -1.4, 60], [99.9, 0, 32.3, 60], [133.7, 0, 66.1, 60], [167.5, 0, 99.9, 60], [201.8, 0, 134.2, 60], [235.6, 0, 168.0, 60]],null,30);
+panel(foot,168,30,3,[],lining);
 box(cross,161,19.5,3.8,lining,0,0,0,.35);
 for(let s of [-1,1]){
- let side=group(base,s*83.8,20,0);walls.push(side);side.rotation.y=s*pi*.5;panel(side,202,30,6,[],lining);
+ let side=group(base,s*82.3,20,0);walls.push(side);side.rotation.y=s*pi*.5;panel(side,202,30,3,[],lining);
  let shelf=group(base,0,5.75,s*51.2);boards.push(shelf);
  box(shelf,162,1.4,100.5,board,0,0,0,.22);
 }
-box(head,161.2,24,1.6,lining,0,-42.6,3.9,.2);
+box(head,161.2,24,1.6,lining,0,-42.6,2.4,.2);
 // Крепёж сделан по фотографиям и видео. Детали одного узла сварены в одну сетку, чтобы не нагружать телефон.
 function weld(parent,parts,m){
  let v=[],uv=[],no=[],idx=[],at=new T.Vector3(),turn=new T.Matrix3();
@@ -756,7 +756,7 @@ function cornerAngle(parent,o,a,b){
  let bump=new T.SphereGeometry(1,16,10);parts.push([bump,nodeBasis(o,a,b).multiply(new T.Matrix4().makeScale(.95,.5,.95))]);
  weld(parent,parts,zinc);weld(parent,nuts,boltMat)
 }
-const IN=V(0,0,-1),OUT=V(0,0,1),wallF=-3.19,wallH=4.7;
+const IN=V(0,0,-1),OUT=V(0,0,1),wallF=-1.69,wallH=3.2;
 shelfMid(foot,V(0,TOP,wallF),V(1,0,0),IN);
 for(let s of [-1,1]){
  const side=V(-s,0,0);
@@ -840,7 +840,7 @@ band.frustumCulled=false;let bandIndex=[];
 for(let i=0;i<40;i++)gridIndex(i*2,2,bandIndex);band.geometry.setIndex(bandIndex);
 function pull(op,ap,theta,yy,zz){
  let y=yy+98*sin(theta),z=zz+98*cos(theta);
- let A=[V(0,y,z),V(0,32.4,100.7),V(0,35.35,102.2),V(-.7,35.26,106.4),V(-1.3,32.8,109.2),V(-1.1,26,111),V(.5,25.8,109.4),V(.7,34,106.8),V(.6,35,102.8),V(.4,31,100.9),V(.2,y,z)];
+ let A=[V(0,y,z),V(0,32.4,100.7),V(0,35.35,102.2),V(-.7,35.3,103.3),V(-1.3,32.8,105.9),V(-1.1,26,107.8),V(.5,25.8,106.3),V(.7,34.2,104.2),V(.6,35,102.8),V(.4,31,100.9),V(.2,y,z)];
  let B=[[0,0,0],[.6,-4,1.7],[.8,-9,4],[1.9,-16,3.6],[2.5,-21,3],[1.4,-23,1],[-.2,-22,-1.2],[-1.2,-16,-2.4],[-1,-10,-2],[-.4,-5,-1.1],[0,0,0]].map(([x,a,b])=>V(x,y+a,z+b));
  let path=new T.CatmullRomCurve3(A.map((p,i)=>p.lerp(B[i],ss(.015,.255,op+ap*1.8))));
  let attr=band.geometry.attributes.position;
@@ -969,9 +969,9 @@ const shadow=mesh(scene,new T.PlaneGeometry(900,900),new T.ShaderMaterial({
  float soft(vec2 pos,vec2 size,float blur){vec2 k=.5*(erfv((pos+size)/blur)-erfv((pos-size)/blur));return k.x*k.y;}
  void main(){
  vec2 xz=p.xz+vec2(0.,2.);
- float oc=(1.-.45*soft(xz,vec2(86.5,106.5),2.6))*(1.-.50*soft(xz,vec2(86.5,106.5),7.));
- oc*=1.-.40*soft(xz-vec2(4.,-3.),vec2(86.,106.),15.);
- oc*=1.-.26*soft(xz-vec2(15.,-11.),vec2(88.,106.),36.);
+ float oc=(1.-.45*soft(xz,vec2(83.5,104.),2.6))*(1.-.50*soft(xz,vec2(83.5,104.),7.));
+ oc*=1.-.40*soft(xz-vec2(4.,-3.),vec2(83.,104.),15.);
+ oc*=1.-.26*soft(xz-vec2(15.,-11.),vec2(85.,104.),36.);
  oc*=1.-.17*soft(xz-vec2(34.,-26.),vec2(92.,104.),72.);
  oc*=1.-.15*soft(xz-vec2(46.,-128.),vec2(86.,26.),52.);
  oc=1.-oc;
@@ -1004,11 +1004,11 @@ function arrange(q){
  frame.position.set(0,mid+46*pad,cen-6*pad);frame.rotation.x=-angle;
  slats.position.y=10*catchUp;
  base.position.y=-l*68;frame.position.y-=l*68;
- head.position.set(13*catchUp,60+10*fr,-104.35-43*fr);
- foot.position.set(0,20+15*fr,103.95+40*fr);
+ head.position.set(13*catchUp,60+10*fr,-102.85-43*fr);
+ foot.position.set(0,20+15*fr,102.45+40*fr);
  for(let i of [0,1]){
  let sign=i*2-1;
- walls[i].position.set(sign*(83.8+41*fr),20+18*fr,0);
+ walls[i].position.set(sign*(82.3+41*fr),20+18*fr,0);
  boards[i].position.set(sign*6*catchUp,5.75+6*fr,sign*(51.2+10*fr));
  }
  cross.position.y=16.3+18*fr;
@@ -1063,7 +1063,7 @@ function icon(k){return '<svg viewBox="0 0 24 24" fill="none" stroke="currentCol
 $$('[data-ico]').forEach(x=>x.insertAdjacentHTML('afterbegin',icon(x.dataset.ico)));
 const byMode=k=>$('#controls button[data-mode="'+k+'"]');
 const list={
- parts:[['Изголовье','Широкие косые полосы идут через всю спинку. Высота 110 см, удобно опереться с книгой.'],['Гладкие царги','Мягкая обивка без швов закрывает изножье и боковые стенки.'],['Основание','Два ряда гнутых ламелей слегка пружинят под матрасом.'],['Бельевой короб','Поперечная перегородка разделяет пространство для хранения на две секции.']],
+ parts:[['Изголовье','Широкие косые полосы идут через всю спинку. Высота 90 см, толщина 4 см.'],['Гладкие царги','Мягкая обивка без швов закрывает изножье и боковые стенки.'],['Основание','Два ряда гнутых ламелей слегка пружинят под матрасом.'],['Бельевой короб','Поперечная перегородка разделяет пространство для хранения на две секции.']],
  layers:[['Стёганый чехол','Мягкий трикотаж с объёмной стёжкой и тонким слоем пенополиуретана.'],['Eco Foam · 40 мм','Упругую пену толщиной 4 см уложили с обеих сторон пружинного блока.'],['Термовойлок','Два плотных слоя отделяют мягкую пену от пружин.'],['Пружины Multi','Каждая пружина движется в своём кармане. В разрезе видны отдельные витки.']]
 };
 let mode='home',movie=false,paused=false,sceneName='',movieTime=0,moved=false,transition=null,manual=false,drag=false,showPins=0;
@@ -1109,7 +1109,7 @@ function paintUI(){
  }else if(mode==='cloth'){
  content=writeStory('Обивка','<span data-f="title">'+fabric.title+'</span>','<div class="spec">'+tones()+'<span data-f="tone">'+fabric.tone+'</span></div><p data-f="text" style="max-width:20em">'+fabric.text+'</p>'+txtButton('К кровати','home'))
  }else if(mode==='size'){
- content=writeStory('Габариты','Размеры <br><em>кровати</em>','<p>Спальное место 160 × 200 см.<br>Общая длина 216 см.<br>Общая ширина 174 см.<br>Изголовье 110 см, толщина 7 см.<br>Царги высотой 30 см, толщиной 6 см.</p>'+txtButton('Скрыть размеры','home'))
+ content=writeStory('Габариты','Размеры <br><em>кровати</em>','<p>Спальное место 160 × 200 см.<br>Общая длина 210 см.<br>Общая ширина 168 см.<br>Изголовье 90 см, толщина 4 см.<br>Царги высотой 30 см, толщиной 3 см.</p>'+txtButton('Скрыть размеры','home'))
  }else if(mode==='soft'){
  content=writeStory('Лакстон Классик','Мягкое <br><em>касание</em>','<p>Матрас средней жёсткости. Нажмите на стёжку, чтобы увидеть, как она прогибается и восстанавливает форму.</p>'+txtButton('Повторить нажатие','again','reset'))
  }else if(list[mode]){
@@ -1145,7 +1145,7 @@ const poses={
  home:{az:37,el:17,zoom:1,open:0,apart:0,peel:0,soft:0,press:0,focus:0,fx:28,fy:82,fz:-101,span:97},
  lift:{az:32,el:12,open:1,zoom:.995},parts:{az:34,el:22,apart:1,zoom:.975},
  layers:{az:31,el:11.5,peel:1,zoom:.995},soft:{az:27,el:30,focus:.91,fx:17,fy:50,fz:31,span:133,soft:1},
- cloth:{az:40,el:7,focus:1,fx:22,fy:82,fz:-101,span:111},size:{az:24,el:24,zoom:.855}
+ cloth:{az:40,el:7,focus:1,fx:22,fy:68,fz:-101,span:111},size:{az:24,el:24,zoom:.855}
 };
 const state=(k,extra={})=>({...poses.home,...poses[k],...extra});
 let fine=2,coarse=1.5,sharp=false;
@@ -1195,8 +1195,8 @@ function runTransition(now){
 const shots=[
  [0,'home',{az:54,el:11,zoom:1.04}],
  [4.5,'home',{az:29,el:19,zoom:1.035}],
- [8,'cloth',{az:57,fx:39,fy:85,span:107}],
- [10,'cloth',{az:43,fx:20,fy:86,span:100}],
+ [8,'cloth',{az:57,fx:39,fy:71,span:107}],
+ [10,'cloth',{az:43,fx:20,fy:72,span:100}],
  [13,'home',{az:16,el:16}],
  [19,'lift',{az:39,el:11}],
  [21,'lift',{az:48,el:17}],
@@ -1263,7 +1263,7 @@ function framing(q){
  function bounds(obj,w,h,d,x=0,y=0,z=0){
  for(let a of [-1,1])for(let b of [-1,1])for(let c of [-1,1])points.push(V(x+a*w*.5,y+b*h*.5,z+c*d*.5).applyMatrix4(obj.matrixWorld))
  }
- bounds(head,174,110,7);bounds(foot,174,30,6.5);walls.forEach(g=>bounds(g,202,30,6));
+ bounds(head,168,90,4,0,-10);bounds(foot,168,30,3.5);walls.forEach(g=>bounds(g,202,30,3));
  bounds(matt,160,nodes[0].position.y-nodes[6].position.y+1.6,200,0,12.5);
  const blendL=ss(.07,.67,q.peel);
  let center=V(0,mix(53+25*q.apart+23*q.open,113,blendL),-2);
@@ -1303,7 +1303,7 @@ function markers(q){
  if(movie)return;
  if(list[mode]){
  const el=$('#markers');let v=ss(.61,.96,mode==='parts'?q.apart:q.peel);el.style.opacity=v;el.style.visibility=v>.03?'visible':'hidden';
- let pts=mode==='parts'?[V(54,22,5).applyMatrix4(head.matrixWorld),V(4,4,3.2).applyMatrix4(walls[1].matrixWorld),V(-43,2,68).applyMatrix4(slats.matrixWorld),V(-46,1,6).applyMatrix4(boards[1].matrixWorld)]:[0,1,2,3].map((k,i)=>V([-23,-4,18,40][i],0,99).applyMatrix4(nodes[k].matrixWorld));
+ let pts=mode==='parts'?[V(54,4,3.5).applyMatrix4(head.matrixWorld),V(4,4,1.8).applyMatrix4(walls[1].matrixWorld),V(-43,2,68).applyMatrix4(slats.matrixWorld),V(-46,1,6).applyMatrix4(boards[1].matrixWorld)]:[0,1,2,3].map((k,i)=>V([-23,-4,18,40][i],0,99).applyMatrix4(nodes[k].matrixWorld));
  let prev=[];[...el.children].forEach((el,i)=>{
  let [x,y]=project(pts[i]);x=clip(x,23,W-23);y=clip(y,35,H-110);
  for(let [a,b] of prev)if(Math.hypot(a-x,b-y)<(mobile()?31:40))x+=mobile()?33:43;
@@ -1319,10 +1319,10 @@ function markers(q){
  for(let [u,v] of [[x,y],[a,b]])html+='<circle cx="'+u+'" cy="'+v+'" r="3" fill="#6d5741" stroke="#fff"/>';
  html+='<g transform="translate('+midX+','+midY+')"><rect x="'+(-w/2)+'" y="-13" width="'+w+'" height="26" rx="13" fill="#fffdf8"/><text font-size="13" fill="#41392f" text-anchor="middle" y="4.6">'+txt+'</text></g>'
  }
- line(V(105,4,-108),V(105,4,108),'216 см',2);
- line(V(-87,124,-106),V(87,124,-106),'174 см');
- line(V(96,5,-107),V(96,115,-107),'110 см',1);
- line(V(97,5,108),V(97,35,108),'30 см',1);
+ line(V(102,4,-105),V(102,4,105),'210 см',2);
+ line(V(-84,104,-104),V(84,104,-104),'168 см');
+ line(V(93,5,-105),V(93,95,-105),'90 см',1);
+ line(V(94,5,105),V(94,35,105),'30 см',1);
  line(V(-80,59,94),V(80,59,94),'160 см');
  line(V(-72,59,-100),V(-72,59,100),'200 см');
  $('#dims').innerHTML=html;$('#dims').style.opacity=transition?.15:1
