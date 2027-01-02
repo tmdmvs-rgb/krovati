@@ -67,6 +67,16 @@ p{font-size:clamp(14px,1.11vw,21px);line-height:1.58;margin:1.2em 0;color:#57514
 @media(max-width:830px),(max-aspect-ratio:1/1){.tones{grid-template-columns:repeat(10,auto);justify-content:space-between;gap:10px 0}.kinds{width:auto;margin-left:auto}.kinds button{position:relative}.kinds button:after{content:"";position:absolute;inset:-7px 0}}
 @media(max-width:350px){.kinds button{font-size:.78em;padding:.42em .6em}.kinds{gap:4px}}
 .fabricname{text-decoration:underline;text-decoration-color:#a49a8b;text-decoration-thickness:1px;text-underline-offset:5px}
+.legrow{display:flex;flex-wrap:wrap;align-items:center;gap:8px;order:11;width:100%}
+.legrow button{width:2.5em;height:2.5em;flex:none;border-radius:12px;padding:0;display:grid;place-items:center;box-shadow:inset 0 0 0 1px #a49a8b80}
+.legrow button svg{width:1.75em;height:1.75em;stroke:none}
+.legrow button[aria-pressed=true]{background:#fffdf8;box-shadow:inset 0 0 0 2px #39342b}
+.legrow button:not([aria-pressed=true]):hover{background:#fffdf8}
+.legrow span{order:-1;width:100%;line-height:1.15}
+@media(max-width:830px),(max-aspect-ratio:1/1){.legrow{flex-wrap:nowrap}.legrow span{order:0;width:auto;margin-left:3px;font-size:.93em}.legrow span i{display:none}}
+.legrow b{font-weight:400;display:inline-block}
+@media(min-width:831px) and (min-aspect-ratio:1/1){.legrow b::first-letter{text-transform:lowercase}}
+.fabricname{order:10}
 .play,.textbutton{font-size:clamp(14px,1vw,20px);font-weight:500;gap:13px;margin-top:clamp(24px,5.3vh,70px)}
 .play i,.textbutton i{width:48px;height:48px;border-radius:100%;display:grid;place-items:center;border:1px solid #73655669;transition:background .25s,color .25s}
 .play i svg{width:17px;margin-left:2px}
@@ -186,6 +196,11 @@ p{font-size:clamp(14px,1.11vw,21px);line-height:1.58;margin:1.2em 0;color:#57514
  #controls button{padding:0 12px}
 }
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+@media(max-height:720px) and (max-aspect-ratio:1/1){.legrow{display:contents}.legrow span{order:11;flex:1 1 auto;width:auto;margin:0;text-align:right;white-space:nowrap}.legrow span i{display:none}.legrow button{order:12}.legrow:after{content:'';order:11;width:100%;margin-top:-8px}.spec{row-gap:8px}
+ .copy{position:relative}.play{position:absolute;right:0;bottom:0;margin:0;font-size:0;gap:0}}
+@media(max-height:530px) and (min-aspect-ratio:1/1){.legrow{display:contents}.legrow span{order:11;flex:1 1 auto;width:auto;margin:0;text-align:right;white-space:nowrap}.legrow span i{display:none}.legrow button{order:12}.legrow:after{content:'';order:11;width:100%;margin-top:-8px}.spec{row-gap:8px}
+ .copy{position:relative}.play{position:absolute;right:0;bottom:0;margin:0;font-size:0;gap:0}.spec{column-gap:6px}.legrow button{width:2.3em;height:2.3em}}
+@media(min-height:531px) and (max-height:600px) and (min-width:831px) and (min-aspect-ratio:1/1){.play{margin-top:12px}}
 </style>
 </head>
 <body>
@@ -227,6 +242,7 @@ p{font-size:clamp(14px,1.11vw,21px);line-height:1.58;margin:1.2em 0;color:#57514
  <p>Уточните стоимость кровати с матрасом и доставкой в ваш город.</p>
  <div class="pair"><span>Кровать</span><strong>Вертикаль</strong></div>
  <div class="pair"><span>Обивка</span><strong id="orderfabric"></strong></div>
+ <div class="pair"><span>Ножки</span><strong id="orderlegs"></strong></div>
  <div class="pair"><span>Спальное место</span><strong>160 × 200 см</strong></div>
  <div class="pair"><span>Матрас</span><strong>Лакстон Классик</strong></div>
  <div class="pair"><span>Основание</span><strong>Подъёмное</strong></div>
@@ -354,6 +370,15 @@ for(let f of fabrics){let img;Object.defineProperty(f,'image',{get:()=>img||(img
 // Начальный цвет можно задать в адресе: ?color=diva-15 или ?color=balans-12. Старые названия цветов ведут к ближайшему оттенку.
 const asked=new URLSearchParams(location.search).get('color'),former={};
 let fabric=fabrics.find(f=>f.id===(former[asked]||asked))||fabrics.find(f=>f.id==='diva-2');
+const legKinds=[
+ {id:'low',name:'Без ножек',order:'Без ножек, низкие опоры',ask:'без ножек',gap:2.1,w:[1,0,0],art:'<path d="M9 15h6v2H9z" fill="#4b4641"/>'},
+ {id:'square',name:'Квадратные, 5 см',order:'Квадратные, 5 см',ask:'с квадратными ножками 5 см',gap:5.12,w:[0,1,0],art:'<path d="M8 15h8v5H8z" fill="#9a9d9f"/>'},
+ {id:'round',name:'Хром, 5 см',order:'Круглые хромированные, 5 см',ask:'с круглыми хромированными ножками 5 см',gap:5.12,w:[0,1,0],art:'<path d="M8 15h8v1.4h-1.6v2.2H16V20H8v-1.4h1.6v-2.2H8z" fill="#8f979b"/>'},
+ {id:'wood',name:'Деревянные, 10 см',order:'Деревянные, 10 см',ask:'с деревянными ножками 10 см',gap:10,w:[0,0,1],art:'<path d="M9.6 12h4.8l-.3 9.4q-2.1.7-4.2 0z" fill="#c98d50"/>'},
+ {id:'black',name:'Чёрные, 10 см',order:'Чёрные, 10 см',ask:'с чёрными ножками 10 см',gap:10,w:[0,0,1],art:'<path d="M10 12h4l-1 9.5h-2z" fill="#1d1c1b"/>'}
+];
+// Ножки тоже можно задать в адресе: ?legs=wood.
+let legKind=legKinds.find(k=>k.id===new URLSearchParams(location.search).get('legs'))||legKinds[0];
 const florals=tile(paint(1024,1024,c=>{
  c.fillStyle='#fffeff';c.fillRect(0,0,1024,1024);
  function stroke(path,w,col){c.strokeStyle=col;c.lineWidth=w;c.lineCap='round';c.stroke(new Path2D(path))}
@@ -367,7 +392,7 @@ const florals=tile(paint(1024,1024,c=>{
  stroke('M-46 177 Q-112 268 -264 198 C-318 164 -293 97 -261 105 Q-221 114 -244 149',8,'#edeae6');
  }c.restore()}
 }));
-const shared={calm:{value:0},noiseMap:{value:tile(cloth)},brocade:{value:florals},velourMap:{value:tile(velour)},lift:{value:0},apart:{value:0},peel:{value:0},ball:{value:V(0,999,0)},press:{value:0}};
+const shared={calm:{value:0},noiseMap:{value:tile(cloth)},brocade:{value:florals},velourMap:{value:tile(velour)},lift:{value:0},apart:{value:0},peel:{value:0},ball:{value:V(0,999,0)},press:{value:0},stand:{value:V(1,0,0)},boxy:{value:0}};
 const vert=`
  varying vec3 normalW,wp,loc;
  varying vec2 tc;
@@ -712,7 +737,7 @@ function panel(parent,w,h,d,seams,back,plain=0){
  }
  return mesh(parent,makeGeo(v,idx,uv,nor),cloth);
 }
-panel(head,175,110,9.8,Array.from({length:7},(_,i)=>[(i+1)*175/8,(i+1)*175/8]),null);
+const headPanel=group(head);panel(headPanel,175,110,9.8,Array.from({length:7},(_,i)=>[(i+1)*175/8,(i+1)*175/8]),null);
 panel(foot,175,30,6,[],lining);
 box(cross,161,19.5,3.8,lining,0,0,0,.35);
 for(let s of [-1,1]){
@@ -721,6 +746,47 @@ for(let s of [-1,1]){
  box(shelf,162,1.4,100.5,board,0,0,0,.22);
 }
 box(head,162.2,24,1.6,lining,0,-42.6,5.4,.2);
+// Ножки. Верх ножки на уровне низа царги, при смене они плавно вырастают.
+const legSets={},legWood=mat(0xc48a50,5),legBlack=mat(0x1b1a1a,6);
+const turned=(r,h)=>{let p=[[0,0],[r[0]*.82,0],[r[0]*.95,.12],[r[0],.4]];for(let i=1;i<=6;i++)p.push([mix(r[0],r[1],i/6),mix(.4,h,i/6)]);return new T.LatheGeometry(p.map(([x,y])=>new T.Vector2(x,y)),36)};
+function legSet(id,h,make,high){
+ legSets[id]=[];
+ for(let s of [-1,1])for(let t of high?[1]:[-1,1]){
+  let top=high?group(foot,77.2*s,-15,-7.2):t>0?group(foot,79.1*s,-15,-4.35):group(head,79.1*s,-55,2.7),leg=group(top,0,-h,0);
+  make(leg,s);legSets[id].push(top)
+ }
+}
+legSet('square',5,l=>{box(l,11.5,4.75,11.5,bracketMat,0,2.7,0,.3);box(l,11,.36,11,dark,0,.18,0,.15)});
+legSet('round',5,l=>{cylinder(l,3.3,.9,silver,0,4.6,0,40);cylinder(l,2.1,3.2,silver,0,2.7,0,32);cylinder(l,3.3,1.1,silver,0,.75,0,40);cylinder(l,3.1,.2,dark,0,.1,0,32)});
+// Угловая косынка: стальной треугольник под углом короба, в него вкручена высокая ножка.
+function gusset(l,s){
+ let sh=new T.Shape([[3.6,5],[3.6,-11],[1,-11],[-12.4,2.4],[-12.4,5]].map(([x,y])=>new T.Vector2(x*s,y)));
+ let g=mesh(l,new T.ExtrudeGeometry(sh,{depth:.3,bevelEnabled:false}),bracketMat,0,10-.3,0);g.rotation.x=pi/2
+}
+legSet('wood',10,(l,s)=>{mesh(l,turned([2.15,2.45],10-.3),legWood);gusset(l,s)},true);
+legSet('black',10,(l,s)=>{mesh(l,turned([1.05,1.75],10-.3),legBlack);gusset(l,s)},true);
+const stand={gap:legKind.gap,drop:legKind.w[2]*legKind.gap,w:[...legKind.w],grow:Object.fromEntries(legKinds.map(k=>[k.id,+(k===legKind)]))};
+let standing=null;
+function placeLegs(){
+ headPanel.position.y=-stand.drop;shadow.position.y=5-stand.gap;shared.stand.value.set(...stand.w);shared.boxy.value=stand.grow.square;
+ for(let k in legSets)for(let g of legSets[k]){g.visible=stand.grow[k]>.01;g.scale.y=max(.01,stand.grow[k])}
+}
+function setLegs(k){
+ if(k===legKind)return;
+ legKind=k;standing={from:JSON.parse(JSON.stringify(stand)),start:performance.now()};
+ for(let b of $$('[data-leg]'))b.setAttribute('aria-pressed',b.dataset.leg===k.id);
+ for(let el of $$('#story [data-legname]'))el.textContent=k.name;
+ dress(fabric,true)
+}
+function runLegs(now){
+ if(!standing)return false;
+ let k=reduce?1:S((now-standing.start)/650),a=standing.from;
+ stand.gap=mix(a.gap,legKind.gap,k);stand.drop=mix(a.drop,legKind.w[2]*legKind.gap,k);
+ stand.w=a.w.map((v,i)=>mix(v,legKind.w[i],k));
+ for(let id in stand.grow)stand.grow[id]=mix(a.grow[id],+(id===legKind.id),k);
+ if(k>=1)standing=null;
+ placeLegs();return true
+}
 // Крепёж сделан по фотографиям и видео. Детали одного узла сварены в одну сетку, чтобы не нагружать телефон.
 function weld(parent,parts,m){
  let v=[],uv=[],no=[],idx=[],at=new T.Vector3(),turn=new T.Matrix3();
@@ -983,7 +1049,7 @@ function alpha(materials,amount){
 const shadow=mesh(scene,new T.PlaneGeometry(900,900),new T.ShaderMaterial({
  vertexShader:`varying vec3 p;void main(){p=(modelMatrix*vec4(position,1.)).xyz;gl_Position=projectionMatrix*viewMatrix*vec4(p,1.);}`,
  fragmentShader:`
- varying vec3 p;uniform float apart,lift,peel;
+ varying vec3 p;uniform float apart,lift,peel,boxy;uniform vec3 stand;
  float boxBlur(vec2 pos,vec2 size,float fade){
   vec2 q=abs(pos)-size;
   float sd=length(max(q,vec2(0.)))+min(max(q.x,q.y),0.);
@@ -994,15 +1060,19 @@ const shadow=mesh(scene,new T.PlaneGeometry(900,900),new T.ShaderMaterial({
  float soft(vec2 pos,vec2 size,float blur){vec2 k=.5*(erfv((pos+size)/blur)-erfv((pos-size)/blur));return k.x*k.y;}
  void main(){
  vec2 xz=p.xz+vec2(0.,2.);
- float oc=(1.-.45*soft(xz,vec2(86.5,106.5),2.6))*(1.-.50*soft(xz,vec2(86.5,106.5),7.));
- oc*=1.-.40*soft(xz-vec2(4.,-3.),vec2(86.,106.),15.);
+ float low=(1.-.45*soft(xz,vec2(86.5,106.5),2.6))*(1.-.50*soft(xz,vec2(86.5,106.5),7.))*(1.-.40*soft(xz-vec2(4.,-3.),vec2(86.,106.),15.));
+ float mid=(1.-.52*soft(xz,vec2(84.5,104.5),6.))*(1.-.42*soft(xz,vec2(86.,106.),12.))*(1.-.36*soft(xz-vec2(5.,-4.),vec2(86.,106.),18.));
+ float top=(1.-.56*soft(xz,vec2(81.,101.),15.))*(1.-.36*soft(xz-vec2(5.,-4.),vec2(85.,105.),27.))*(1.-.5*soft(xz+vec2(0.,104.),vec2(87.,5.),3.));
+ float oc=dot(stand,vec3(low,mid,top));
  oc*=1.-.26*soft(xz-vec2(15.,-11.),vec2(88.,106.),36.);
  oc*=1.-.17*soft(xz-vec2(34.,-26.),vec2(92.,104.),72.);
  oc*=1.-.15*soft(xz-vec2(46.,-128.),vec2(86.,26.),52.);
  oc=1.-oc;
  oc+=.06*lift*boxBlur(xz-vec2(62.,-28.),vec2(104.,106.),56.);
- vec2 ft=abs(p.xz)-vec2(75.,92.);
- float feet=.48*boxBlur(ft,vec2(7.7,6.8),5.)+.54*boxBlur(ft,vec2(6.,5.6),.82);
+ vec2 ft=abs(p.xz)-vec2(75.,92.),f5=abs(p.xz)-vec2(79.1,100.3),fh=vec2(abs(p.x)-77.2,p.z-96.75);
+ float feet=stand.x*(.48*boxBlur(ft,vec2(7.7,6.8),5.)+.54*boxBlur(ft,vec2(6.,5.6),.82));
+ feet+=stand.y*mix(.3*(1.-smoothstep(1.,8.,length(f5)))+.35*(1.-smoothstep(2.6,4.4,length(f5))),.48*boxBlur(f5,vec2(7.7,6.8),5.)+.54*boxBlur(f5,vec2(6.,5.6),.82),boxy);
+ feet+=stand.z*(.2*(1.-smoothstep(.5,8.,length(fh-vec2(1.,-1.))))+.3*(1.-smoothstep(1.2,3.4,length(fh))));
  float pieces=.22*boxBlur(xz,vec2(98.,120.),57.);
  pieces+=.12*boxBlur(vec2(xz.x,xz.y+142.),vec2(84.,9.),23.);
  pieces+=.1*boxBlur(vec2(abs(xz.x)-125.,xz.y),vec2(4.,105.),30.);
@@ -1095,6 +1165,7 @@ let mode='home',movie=false,paused=false,sceneName='',movieTime=0,moved=false,tr
 function txtButton(label,action,ico='back'){return '<button class="textbutton" data-do="'+action+'"><i>'+icon(ico)+'</i>'+label+'</button>'}
 const writeStory=(label,heading,detail)=>'<div class="copy"><div class="over">'+label+'</div><h2>'+heading+'</h2>'+detail+'</div>';
 const swatches=()=>fabrics.filter(f=>f.kind===fabric.kind).map(f=>'<button data-tone="'+f.id+'" title="'+f.name+'" aria-label="'+f.name+'" aria-pressed="'+(f===fabric)+'"><span class="swatch" style="background-image:url('+f.image+')"></span></button>').join('');
+const legRow=()=>'<div class="legrow" role="group" aria-label="Ножки">'+legKinds.map(k=>'<button data-leg="'+k.id+'" title="Ножки: '+k.name+'" aria-label="Ножки: '+k.name+'" aria-pressed="'+(k===legKind)+'"><svg viewBox="2 4 20 19" aria-hidden="true"><path d="M3 '+(k.w[2]?'5h18v7':'8h18v7')+'H3z" fill="#cfc4b4"/>'+k.art+'</svg></button>').join('')+'<span><i style="font-style:normal">Ножки: </i><b data-legname>'+legKind.name+'</b></span></div>';
 const tones=()=>'<div class="kinds" role="group" aria-label="Ткань">'+['Diva','Баланс'].map(k=>'<button data-kind="'+k+'" aria-pressed="'+(k===fabric.kind)+'">'+k+'</button>').join('')+'</div><div class="tones" role="group" aria-label="Цвет обивки">'+swatches()+'</div>';
 let dye=null;
 const telegram=$('#telegram').href;
@@ -1106,8 +1177,8 @@ function dress(f,instant){
  if(instant){for(let m of upholstery)m.uniforms.tint.value.set(f.tint);shared.calm.value=f.calm}
  for(let el of $$('#story [data-f]'))el.innerHTML=f[el.dataset.f];
  for(let b of $$('[data-tone]'))b.setAttribute('aria-pressed',b.dataset.tone===f.id);
- $('#orderfabric').textContent=f.order;chapters[1][1]=f.name;
- $('#telegram').href=telegram+'?text='+encodeURIComponent('Здравствуйте! Подскажите, пожалуйста, стоимость комплекта «Вертикаль» 160 × 200 см '+f.ask+' с подъёмным основанием и матрасом «Лакстон Классик» 160 × 200 см.');
+ $('#orderfabric').textContent=f.order;$('#orderlegs').textContent=legKind.order;chapters[1][1]=f.name;
+ $('#telegram').href=telegram+'?text='+encodeURIComponent('Здравствуйте! Подскажите, пожалуйста, стоимость комплекта «Вертикаль» 160 × 200 см '+f.ask+' '+legKind.ask+', с подъёмным основанием и матрасом «Лакстон Классик» 160 × 200 см.');
  wake()
 }
 // Плавная смена цвета за полсекунды.
@@ -1128,13 +1199,13 @@ function paintUI(){
  $('#controls').hidden=movie;$('#movie').hidden=!movie;$('#tools').hidden=movie;$('#tip').style.opacity=mode==='home'&&!movie&&!moved?'1':'0';
  if(movie)return;
  if(mode==='home'){
- content='<div class="copy"><div class="over">Мягкая кровать</div><h1>Вертикаль</h1><div class="spec"><b>160 × 200 см</b><i class="divider"></i>'+tones()+'<button data-do="cloth" class="fabricname" title="Рассмотреть ткань крупным планом"><span data-f="name">'+fabric.name+'</span></button></div><button class="play" data-do="film"><i>'+icon('play')+'</i>Смотреть презентацию</button></div>';
+ content='<div class="copy"><div class="over">Мягкая кровать</div><h1>Вертикаль</h1><div class="spec"><b>160 × 200 см</b><i class="divider"></i>'+tones()+'<button data-do="cloth" class="fabricname" title="Рассмотреть ткань крупным планом"><span data-f="name">'+fabric.name+'</span></button>'+legRow()+'</div><button class="play" data-do="film"><i>'+icon('play')+'</i>Смотреть презентацию</button></div>';
  }else if(mode==='lift'){
  content=writeStory('Подъёмное основание','Место для <br><em>хранения</em>','<p>Два отделения под матрасом. В одном можно хранить бельё, в другом запасное одеяло и подушки.</p>'+txtButton('Опустить основание','home','down'))
  }else if(mode==='cloth'){
  content=writeStory('Обивка','<span data-f="title">'+fabric.title+'</span>','<div class="spec">'+tones()+'<span data-f="tone">'+fabric.tone+'</span></div><p data-f="text" style="max-width:20em">'+fabric.text+'</p>'+txtButton('К кровати','home'))
  }else if(mode==='size'){
- content=writeStory('Габариты','Размеры <br><em>кровати</em>','<p>Спальное место 160 × 200 см.<br>Общая длина 216 см.<br>Общая ширина 175 см.<br>Изголовье 110 см, толщина 10 см.<br>Царги высотой 30 см, толщиной 6 см.</p>'+txtButton('Скрыть размеры','home'))
+ content=writeStory('Габариты','Размеры <br><em>кровати</em>','<p>Спальное место 160 × 200 см.<br>Общая длина 216 см.<br>Общая ширина 175 см.<br>Изголовье 110 см, толщина 10 см.<br>Царги высотой 30 см, толщиной 6 см.<br>Ножки: '+legKind.order.toLowerCase()+'.</p>'+txtButton('Скрыть размеры','home'))
  }else if(mode==='soft'){
  content=writeStory('Лакстон Классик','Мягкое <br><em>касание</em>','<p>Матрас средней жёсткости. Нажмите на стёжку, чтобы увидеть, как она прогибается и восстанавливает форму.</p>'+txtButton('Повторить нажатие','again','reset'))
  }else if(list[mode]){
@@ -1153,6 +1224,7 @@ root.addEventListener('click',e=>{
  let button=e.target.closest('button');
  if(!button)return;
  if(button.dataset.kind){if(button.dataset.kind!==fabric.kind)dress(fabrics.find(f=>f.id===fabric.twin));return}
+ if(button.dataset.leg){setLegs(legKinds.find(k=>k.id===button.dataset.leg));return}
  if(button.dataset.tone){dress(fabrics.find(f=>f.id===button.dataset.tone));return}
  if(button.dataset.pick!==undefined){pick(+button.dataset.pick);return}
  let k=button.dataset.do||button.dataset.mode;
@@ -1288,7 +1360,7 @@ function framing(q){
  function bounds(obj,w,h,d,x=0,y=0,z=0){
  for(let a of [-1,1])for(let b of [-1,1])for(let c of [-1,1])points.push(V(x+a*w*.5,y+b*h*.5,z+c*d*.5).applyMatrix4(obj.matrixWorld))
  }
- bounds(head,175,110,10);bounds(foot,175,30,6.5);walls.forEach(g=>bounds(g,202,30,6));
+ bounds(head,175,110,10,0,-stand.drop);bounds(foot,175,30+2*max(0,stand.gap-2.1),6.5);walls.forEach(g=>bounds(g,202,30,6));
  bounds(matt,160,nodes[0].position.y-nodes[6].position.y+1.6,200,0,12.5);
  const blendL=ss(.07,.67,q.peel);
  let center=V(0,mix(53+25*q.apart+23*q.open,113,blendL),-2);
@@ -1344,9 +1416,10 @@ function markers(q){
  for(let [u,v] of [[x,y],[a,b]])html+='<circle cx="'+u+'" cy="'+v+'" r="3" fill="#6d5741" stroke="#fff"/>';
  html+='<g transform="translate('+midX+','+midY+')"><rect x="'+(-w/2)+'" y="-13" width="'+w+'" height="26" rx="13" fill="#fffdf8"/><text font-size="13" fill="#41392f" text-anchor="middle" y="4.6">'+txt+'</text></g>'
  }
- line(V(105,4,-108),V(105,4,108),'216 см',2);
- line(V(-87.5,124,-106),V(87.5,124,-106),'175 см');
- line(V(96,5,-107),V(96,115,-107),'110 см',1);
+ const fl=5-legKind.gap,hb=legKind.w[2]?-legKind.gap:0;
+ line(V(105,fl,-108),V(105,fl,108),'216 см',2);
+ line(V(-87.5,124+hb,-106),V(87.5,124+hb,-106),'175 см');
+ line(V(96,5+hb,-107),V(96,115+hb,-107),'110 см',1);
  line(V(97,5,108),V(97,35,108),'30 см',1);
  line(V(-80,59,94),V(80,59,94),'160 см');
  line(V(-72,59,-100),V(-72,59,100),'200 см');
@@ -1410,7 +1483,7 @@ window.addEventListener('keydown',e=>{
 function quality(on){if(sharp===on||abs(fine-coarse)<.05)return false;sharp=on;renderer.setPixelRatio(on?fine:coarse);return true}
 function loop(now){
  quality(false);
- raf=0;let dt=clip((now-lastTime)/1000,0,.09);lastTime=now;let busy=runDye(now);
+ raf=0;let dt=clip((now-lastTime)/1000,0,.09);lastTime=now;let busy=runDye(now);busy=runLegs(now)||busy;
  if(movie){
  if(!paused){movieTime+=dt;busy=true}
  if(movieTime>=46){movieTime=46;runMovie(46);setMode('home')}else runMovie(movieTime)
@@ -1439,7 +1512,7 @@ window.addEventListener('resize',resize);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden){lastTime=performance.now();wake()}});
 canvas.addEventListener('webglcontextlost',e=>{e.preventDefault();$('#pending').hidden=false;$('#pending').style.opacity=1});
 canvas.addEventListener('webglcontextrestored',()=>{wake();$('#pending').hidden=true});
-resize();dress(fabric,true);paintUI();
+placeLegs();resize();dress(fabric,true);paintUI();
 if(!reduce){cur=state('home',{az:43,el:15.5,zoom:.941});transition=[{a:{...cur},b:state('home'),duration:2.9,via:0}];actStart=performance.now()}
 wake();
 requestAnimationFrame(()=>requestAnimationFrame(()=>{$('#pending').style.opacity='0';$('#pending').style.pointerEvents='none';setTimeout(()=>$('#pending').hidden=true,460)}));
