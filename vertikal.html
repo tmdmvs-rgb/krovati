@@ -2,7 +2,7 @@
 <html lang="ru">
 <head>
 <meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#eeeae2"><meta name="description" content="Вращайте кровать Вертикаль в велюровой обивке, откройте бельевой короб и рассмотрите каждый слой матраса Лакстон Классик.">
+<meta name="theme-color" content="#eeeae2"><meta name="description" content="Вращайте кровать Вертикаль, выберите цвет обивки, откройте бельевой короб и рассмотрите каждый слой матраса Лакстон Классик.">
 <title>Вертикаль · 160 × 200</title>
 <style>*{box-sizing:border-box}
 :root{--ink:#312e29;--accent:#927356;--pad:clamp(24px,4.7vw,100px);--bottom:clamp(16px,4.2vh,60px);--serif:'Times New Roman','Liberation Serif',serif}
@@ -49,6 +49,18 @@ p{font-size:clamp(14px,1.11vw,21px);line-height:1.58;margin:1.2em 0;color:#57514
 .divider{height:16px;width:1px;background:#a49a8b80}
 .swatch{width:1.45em;height:1.45em;border-radius:100%;background:#a89885 center/cover;display:inline-block;box-shadow:0 1px 3px #31241f25,inset 0 0 0 1px #34281717}
 .spec button{gap:9px}
+.spec b{white-space:nowrap}
+@media(min-width:831px) and (max-width:1180px) and (min-aspect-ratio:1/1){.spec{flex-wrap:wrap}.spec .divider{display:none}.spec b{width:100%}}
+.tones{display:flex;gap:9px}
+.tones button{position:relative;border-radius:50%;padding:0;width:1.75em;height:1.75em;flex:none}
+.tones .swatch{width:100%;height:100%;transition:box-shadow .2s}
+.tones button:after{content:'';position:absolute;inset:-7px -4px}
+.tones [aria-pressed=true] .swatch{box-shadow:0 0 0 2.5px #f6f3eb,0 0 0 4px #39342b}
+.tones button:not([aria-pressed=true]):hover .swatch{box-shadow:0 0 0 2.5px #f6f3eb,0 0 0 4px #39342b88}
+.tones{display:grid;grid-template-columns:repeat(7,1.75em);gap:10px 13px;order:9;width:100%}
+.spec{flex-wrap:wrap;row-gap:12px}
+@media(max-width:830px),(max-aspect-ratio:1/1){.tones{grid-template-columns:repeat(10,auto);justify-content:space-between;gap:10px 0}}
+.fabricname{text-decoration:underline;text-decoration-color:#a49a8b;text-decoration-thickness:1px;text-underline-offset:5px}
 .play,.textbutton{font-size:clamp(14px,1vw,20px);font-weight:500;gap:13px;margin-top:clamp(24px,5.3vh,70px)}
 .play i,.textbutton i{width:48px;height:48px;border-radius:100%;display:grid;place-items:center;border:1px solid #73655669;transition:background .25s,color .25s}
 .play i svg{width:17px;margin-left:2px}
@@ -104,7 +116,7 @@ p{font-size:clamp(14px,1.11vw,21px);line-height:1.58;margin:1.2em 0;color:#57514
  h1,h2{font-size:clamp(36px,9.45vw,64px);line-height:1.04;margin:12px 0}
  h1 br,h2 br{display:none}
  .over{font-size:10px;letter-spacing:.16em}.over:before{width:23px}
- .spec{font-size:15px;gap:14px}.swatch{height:20px;width:20px}
+ .spec{font-size:15px;gap:14px}.tones button{width:28px;height:28px}
  p,.more{font-size:14px;line-height:1.4;margin:8px 0;max-width:37em}
  .textbutton,.play{font-size:14px;margin-top:10px;gap:9px}
  .textbutton i,.play i{width:35px;height:35px}
@@ -136,7 +148,7 @@ p{font-size:clamp(14px,1.11vw,21px);line-height:1.58;margin:1.2em 0;color:#57514
 @media(max-height:530px) and (min-aspect-ratio:1/1){
  :root{--pad:3.3vw;--bottom:10px}header{top:8px}.primary{height:33px;padding:0 14px}.simple{min-height:33px}.over,#tip,.choices{display:none}
  #story{width:29%;top:47%;transform:translateY(-50%)}h1,h2{font-size:min(5vw,10vh);line-height:.97;margin:12px 0}h1 br,h2 br{display:block}
- .play,.textbutton{margin-top:10px;font-size:12px;gap:6px}.play i,.textbutton i{height:32px;width:32px}.spec{font-size:12px;gap:8px}.swatch{width:17px;height:17px}
+ .play,.textbutton{margin-top:10px;font-size:12px;gap:6px}.play i,.textbutton i{height:32px;width:32px}.spec{font-size:12px;gap:8px}.tones button{width:22px;height:22px}
  #controls{padding:4px;border-radius:30px;width:auto;gap:2px}
  #controls button{height:37px;flex-direction:row;gap:6px;padding:0 10px;white-space:nowrap;font-size:11px}
  #controls button span{display:block;min-height:0;max-width:none}#controls svg{width:17px;height:17px}
@@ -208,7 +220,7 @@ p{font-size:clamp(14px,1.11vw,21px);line-height:1.58;margin:1.2em 0;color:#57514
  <h2>Цена комплекта</h2>
  <p>Уточните стоимость кровати с матрасом и доставкой в ваш город.</p>
  <div class="pair"><span>Кровать</span><strong>Вертикаль</strong></div>
- <div class="pair"><span>Обивка</span><strong>Велюр, серо-коричневый</strong></div>
+ <div class="pair"><span>Обивка</span><strong id="orderfabric"></strong></div>
  <div class="pair"><span>Спальное место</span><strong>160 × 200 см</strong></div>
  <div class="pair"><span>Матрас</span><strong>Лакстон Классик</strong></div>
  <div class="pair"><span>Основание</span><strong>Подъёмное</strong></div>
@@ -290,7 +302,31 @@ const velour=paint(1024,1024,c=>{
 });
 const grain=paint(160,160,c=>{let im=c.createImageData(160,160);for(let i=0;i<im.data.length;i+=4){let a=rnd()*255;im.data.set([a,a,a,255],i)}c.putImageData(im,0,0)});
 $('#grain').style.backgroundImage='url('+grain.toDataURL()+')';
-const swatch=paint(210,210,c=>{let d=c.createImageData(210,210);for(let i=0;i<210;i++)for(let j=0;j<210;j++){let g=18*sin(i/17+.35*sin(j/60))+60*(rnd()-.5)+60*(rnd()-.5)-i*.095;d.data.set([140+g*.9,124+g*.9,114+g*.9,255],(i*210+j)*4)}c.putImageData(d,0,0)}).toDataURL();
+// Обивка на выбор. tint: цвет ткани в сцене, chip: цвет образца, calm: насколько ровная поверхность (0: замшевые разводы, 1: гладкая матовая).
+const fabrics=[
+ {"id": "diva-2", "name": "Diva 2", "tint": 14341834, "chip": [218, 214, 202], "calm": 0.7, "title": "Diva <em>2</em>", "tone": "Молочный", "text": "Мягкий велюр с коротким ворсом: на свету светлеет, у швов становится глубже.", "order": "Велюр Diva 2, молочный", "ask": "в велюре Diva 2 (молочный)"},
+ {"id": "diva-3", "name": "Diva 3", "tint": 13550259, "chip": [206, 194, 179], "calm": 0.6, "title": "Diva <em>3</em>", "tone": "Светло-бежевый", "text": "Мягкий велюр с коротким ворсом: на свету светлеет, у швов становится глубже.", "order": "Велюр Diva 3, светло-бежевый", "ask": "в велюре Diva 3 (светло-бежевый)"},
+ {"id": "diva-37", "name": "Diva 37", "tint": 12431513, "chip": [189, 176, 153], "calm": 0.41, "title": "Diva <em>37</em>", "tone": "Песочный", "text": "Мягкий велюр с коротким ворсом: на свету светлеет, у швов становится глубже.", "order": "Велюр Diva 37, песочный", "ask": "в велюре Diva 37 (песочный)"},
+ {"id": "diva-4", "name": "Diva 4", "tint": 11050642, "chip": [168, 158, 146], "calm": 0.22, "title": "Diva <em>4</em>", "tone": "Серо-бежевый", "text": "Мягкий велюр с коротким ворсом: на свету светлеет, у швов становится глубже.", "order": "Велюр Diva 4, серо-бежевый", "ask": "в велюре Diva 4 (серо-бежевый)"},
+ {"id": "diva-5", "name": "Diva 5", "tint": 10129028, "chip": [154, 142, 132], "calm": 0.05, "title": "Diva <em>5</em>", "tone": "Тёмно-бежевый", "text": "Мягкий велюр с коротким ворсом: на свету светлеет, у швов становится глубже.", "order": "Велюр Diva 5, тёмно-бежевый", "ask": "в велюре Diva 5 (тёмно-бежевый)"},
+ {"id": "diva-32", "name": "Diva 32", "tint": 10125420, "chip": [154, 128, 108], "calm": 0, "title": "Diva <em>32</em>", "tone": "Карамельно-коричневый", "text": "Мягкий велюр с коротким ворсом: на свету светлеет, у швов становится глубже.", "order": "Велюр Diva 32, карамельно-коричневый", "ask": "в велюре Diva 32 (карамельно-коричневый)"},
+ {"id": "diva-31", "name": "Diva 31", "tint": 6378054, "chip": [97, 82, 70], "calm": 0, "title": "Diva <em>31</em>", "tone": "Шоколадный", "text": "Мягкий велюр с коротким ворсом: на свету светлеет, у швов становится глубже.", "order": "Велюр Diva 31, шоколадный", "ask": "в велюре Diva 31 (шоколадный)"},
+ {"id": "diva-29", "name": "Diva 29", "tint": 6510932, "chip": [99, 89, 84], "calm": 0, "title": "Diva <em>29</em>", "tone": "Тёмный серо-коричневый", "text": "Мягкий велюр с коротким ворсом: на свету светлеет, у швов становится глубже.", "order": "Велюр Diva 29, тёмный серо-коричневый", "ask": "в велюре Diva 29 (тёмный серо-коричневый)"},
+ {"id": "diva-20", "name": "Diva 20", "tint": 12764355, "chip": [194, 196, 195], "calm": 0.6, "title": "Diva <em>20</em>", "tone": "Светло-серый", "text": "Мягкий велюр с коротким ворсом: на свету светлеет, у швов становится глубже.", "order": "Велюр Diva 20, светло-серый", "ask": "в велюре Diva 20 (светло-серый)"},
+ {"id": "diva-22", "name": "Diva 22", "tint": 10000281, "chip": [152, 151, 153], "calm": 0.13, "title": "Diva <em>22</em>", "tone": "Серый", "text": "Мягкий велюр с коротким ворсом: на свету светлеет, у швов становится глубже.", "order": "Велюр Diva 22, серый", "ask": "в велюре Diva 22 (серый)"},
+ {"id": "diva-23", "name": "Diva 23", "tint": 8948111, "chip": [136, 137, 143], "calm": 0, "title": "Diva <em>23</em>", "tone": "Серо-голубой", "text": "Мягкий велюр с коротким ворсом: на свету светлеет, у швов становится глубже.", "order": "Велюр Diva 23, серо-голубой", "ask": "в велюре Diva 23 (серо-голубой)"},
+ {"id": "diva-28", "name": "Diva 28", "tint": 6184288, "chip": [94, 93, 96], "calm": 0, "title": "Diva <em>28</em>", "tone": "Тёмно-серый", "text": "Мягкий велюр с коротким ворсом: на свету светлеет, у швов становится глубже.", "order": "Велюр Diva 28, тёмно-серый", "ask": "в велюре Diva 28 (тёмно-серый)"},
+ {"id": "diva-26", "name": "Diva 26", "tint": 5330011, "chip": [81, 84, 91], "calm": 0, "title": "Diva <em>26</em>", "tone": "Графитово-синий", "text": "Мягкий велюр с коротким ворсом: на свету светлеет, у швов становится глубже.", "order": "Велюр Diva 26, графитово-синий", "ask": "в велюре Diva 26 (графитово-синий)"},
+ {"id": "diva-8", "name": "Diva 8", "tint": 4808573, "chip": [73, 95, 125], "calm": 0, "title": "Diva <em>8</em>", "tone": "Синий", "text": "Мягкий велюр с коротким ворсом: на свету светлеет, у швов становится глубже.", "order": "Велюр Diva 8, синий", "ask": "в велюре Diva 8 (синий)"},
+ {"id": "diva-10", "name": "Diva 10", "tint": 4214870, "chip": [64, 80, 86], "calm": 0, "title": "Diva <em>10</em>", "tone": "Тёмный сине-зелёный", "text": "Мягкий велюр с коротким ворсом: на свету светлеет, у швов становится глубже.", "order": "Велюр Diva 10, тёмный сине-зелёный", "ask": "в велюре Diva 10 (тёмный сине-зелёный)"},
+ {"id": "diva-15", "name": "Diva 15", "tint": 6853015, "chip": [104, 145, 151], "calm": 0, "title": "Diva <em>15</em>", "tone": "Бирюзовый", "text": "Мягкий велюр с коротким ворсом: на свету светлеет, у швов становится глубже.", "order": "Велюр Diva 15, бирюзовый", "ask": "в велюре Diva 15 (бирюзовый)"},
+ {"id": "diva-16", "name": "Diva 16", "tint": 14068031, "chip": [214, 169, 63], "calm": 0.39, "title": "Diva <em>16</em>", "tone": "Горчично-жёлтый", "text": "Мягкий велюр с коротким ворсом: на свету светлеет, у швов становится глубже.", "order": "Велюр Diva 16, горчично-жёлтый", "ask": "в велюре Diva 16 (горчично-жёлтый)"},
+ {"id": "diva-17", "name": "Diva 17", "tint": 13327151, "chip": [203, 91, 47], "calm": 0, "title": "Diva <em>17</em>", "tone": "Оранжевый", "text": "Мягкий велюр с коротким ворсом: на свету светлеет, у швов становится глубже.", "order": "Велюр Diva 17, оранжевый", "ask": "в велюре Diva 17 (оранжевый)"},
+ {"id": "diva-36", "name": "Diva 36", "tint": 11038317, "chip": [168, 110, 109], "calm": 0, "title": "Diva <em>36</em>", "tone": "Розовый", "text": "Мягкий велюр с коротким ворсом: на свету светлеет, у швов становится глубже.", "order": "Велюр Diva 36, розовый", "ask": "в велюре Diva 36 (розовый)"}
+];
+for(let f of fabrics)f.image=paint(210,210,c=>{let d=c.createImageData(210,210),k=f.calm?.3:.8;for(let i=0;i<210;i++)for(let j=0;j<210;j++){let g=(18*sin(i/17+.35*sin(j/60))+60*(rnd()-.5)+60*(rnd()-.5)-i*.095)*k;d.data.set([f.chip[0]+g,f.chip[1]+g,f.chip[2]+g,255],(i*210+j)*4)}c.putImageData(d,0,0)}).toDataURL();
+// Начальный цвет можно задать в адресе: ?color=diva-15
+let fabric=fabrics.find(f=>f.id===new URLSearchParams(location.search).get('color'))||fabrics[0];
 const florals=tile(paint(1024,1024,c=>{
  c.fillStyle='#fffeff';c.fillRect(0,0,1024,1024);
  function stroke(path,w,col){c.strokeStyle=col;c.lineWidth=w;c.lineCap='round';c.stroke(new Path2D(path))}
@@ -304,7 +340,7 @@ const florals=tile(paint(1024,1024,c=>{
  stroke('M-46 177 Q-112 268 -264 198 C-318 164 -293 97 -261 105 Q-221 114 -244 149',8,'#edeae6');
  }c.restore()}
 }));
-const shared={noiseMap:{value:tile(cloth)},brocade:{value:florals},velourMap:{value:tile(velour)},lift:{value:0},apart:{value:0},peel:{value:0},ball:{value:V(0,999,0)},press:{value:0}};
+const shared={calm:{value:0},noiseMap:{value:tile(cloth)},brocade:{value:florals},velourMap:{value:tile(velour)},lift:{value:0},apart:{value:0},peel:{value:0},ball:{value:V(0,999,0)},press:{value:0}};
 const vert=`
  varying vec3 normalW,wp,loc;
  varying vec2 tc;
@@ -325,6 +361,7 @@ const frag=`
  uniform sampler2D noiseMap,brocade,velourMap;
  uniform vec3 tint,dims,ball;
  uniform float lift,apart,peel,press,alpha,shine;
+ uniform float calm;
  float sat(float x){return clamp(x,0.,1.);}
  float ramp(float a,float b,float x){return smoothstep(a,b,x);}
  float sq(float x){return x*x;}
@@ -385,7 +422,7 @@ const frag=`
   // Рельеф ворса наклоняет нормаль; у строчки ткань натянута и собирается мелкими складками.
   vec3 t1=normalize(cross(n,vec3(.31,.9,.29))),t2=cross(n,t1);
   float pucker=exp(-s*.55);
-  vec2 g=pile.xy*.62+pile2.xy*(.34+.10*pucker);
+  vec2 g=(pile.xy*.62+pile2.xy*(.34+.10*pucker))*(1.-.5*calm);
   vec3 nn=normalize(n+t1*g.x+t2*g.y);
   float d1=dot(nn,light),nv2=max(0.,dot(nn,v));
   // Рассеянный комнатный свет: тень сходит на нет постепенно, без резкой границы.
@@ -393,7 +430,7 @@ const frag=`
   rim=sat(dot(nn,normalize(vec3(.48,.52,-.72))));
   shade=.50+.25*sky+.64*key+.08*rim-.04*ramp(-54.,110.,wp.z)*(.5+.5*n.x);
   // Ворс, поглаженный в разные стороны.
-  detail+=.17*hand+.11*pile2.b+.13*pile.b+.055*tc.y;
+  detail+=(.17*hand+.11*pile2.b+.13*pile.b+.055*tc.y)*(1.-.62*calm);
   ao*=1.-.30*exp(-s/(.32+.8*px))-.13*exp(-s*.6)-.17*exp(-s*.17);
   ao*=.76+.24*ramp(3.,20.,wp.y);
   if(dims.y>40.){
@@ -401,9 +438,11 @@ const frag=`
    float occ=(1.-ramp(bottom-5.,bottom+15.,wp.y))*(1.-ramp(78.,86.,abs(wp.x)));
    ao*=1.-.28*occ*(1.-apart)*(1.-peel)*(1.-lift*.72)*facing;
   }
+  // Светлая ткань сама подсвечивает складки: тени легче и теплее.
+  ao=mix(ao,pow(ao,.5),calm);shade=mix(shade,1.04,.42*calm);tint2*=mix(vec3(1.),pow(vec3(ao),vec3(-.06,.06,.2)),calm);
   // Светлая кромка велюра на скользящем взгляде, без глянца.
   float sheen=pow(sat(1.-nv2),2.6);
-  spec+=vec3(1.,.93,.88)*(.105*sheen*(.45+.8*key)+.012*(1.-nv2))*(1.+1.2*hand);
+  spec+=(1.-.6*calm)*vec3(1.,.93,.88)*(.105*sheen*(.45+.8*key)+.012*(1.-nv2))*(1.+1.2*hand);
  #elif KIND == 2
   vec3 grain=texture2D(noiseMap,fuv/27.).rgb-.5;
   detail+=grain.r*.12+grain.g*.36+grain.b*.22;
@@ -546,7 +585,7 @@ function panel(parent,w,h,d,seams,back,plain=0){
  let polys=[[[0,0,0],[w,0,0],[w,hv,plain?1:0],[0,hv,0]]];
  for(let s of seams)polys=polys.flatMap(p=>splitPoly(p,s.length<4?[s[0],0,s[1],h]:s));
  if(plain)polys.push([[0,hv,1],[w,hv,0],[w,h,0],[0,h,0]]);
- let cloth=mat(0x8d7d73,12,[w/2,h/2,d/2]);upholstery.push(cloth);
+ let cloth=mat(fabric.tint,12,[w/2,h/2,d/2]);upholstery.push(cloth);
  let core=mesh(parent,rounded(w-(f.butt?.95:4),h-(f.butt?.95:4),1.4,.3).clone(),cloth,0,0,-d/2+.82);{let a=core.geometry.attributes.uv;for(let i=0;i<a.count;i++)a.setXY(i,99,0)}
  // Подкладка короба начинается ниже кромки, верх царги целиком в ткани.
  if(back)box(parent,w-(w>190?1:12.4),h-5,.3,back,0,-2.2,-d/2-.02,.1);
@@ -1015,6 +1054,28 @@ const list={
 let mode='home',movie=false,paused=false,sceneName='',movieTime=0,moved=false,transition=null,manual=false,drag=false,showPins=0;
 function txtButton(label,action,ico='back'){return '<button class="textbutton" data-do="'+action+'"><i>'+icon(ico)+'</i>'+label+'</button>'}
 const writeStory=(label,heading,detail)=>'<div class="copy"><div class="over">'+label+'</div><h2>'+heading+'</h2>'+detail+'</div>';
+const tones=()=>'<div class="tones" role="group" aria-label="Цвет обивки">'+fabrics.map(f=>'<button data-tone="'+f.id+'" title="'+f.name+'" aria-label="'+f.name+'" aria-pressed="'+(f===fabric)+'"><span class="swatch" style="background-image:url('+f.image+')"></span></button>').join('')+'</div>';
+let dye=null;
+const telegram=$('#telegram').href;
+function dress(f,instant){
+ fabric=f;
+ dye=instant?null:{from:upholstery[0].uniforms.tint.value.clone(),calm:shared.calm.value,start:performance.now()};
+ if(instant){for(let m of upholstery)m.uniforms.tint.value.set(f.tint);shared.calm.value=f.calm}
+ for(let el of $$('#story [data-f]'))el.innerHTML=f[el.dataset.f];
+ for(let b of $$('[data-tone]'))b.setAttribute('aria-pressed',b.dataset.tone===f.id);
+ $('#orderfabric').textContent=f.order;chapters[1][1]=f.name;
+ $('#telegram').href=telegram+'?text='+encodeURIComponent('Здравствуйте! Подскажите, пожалуйста, стоимость комплекта «Вертикаль» 160 × 200 см '+f.ask+' с подъёмным основанием и матрасом «Лакстон Классик» 160 × 200 см.');
+ wake()
+}
+// Плавная смена цвета за полсекунды.
+function runDye(now){
+ if(!dye)return false;
+ let k=reduce?1:S((now-dye.start)/520),to=new T.Color(fabric.tint);
+ for(let m of upholstery)m.uniforms.tint.value.copy(dye.from).lerp(to,k);
+ shared.calm.value=mix(dye.calm,fabric.calm,k);
+ if(k>=1)dye=null;
+ return true
+}
 function paintUI(){
  root.dataset.mode=mode;$('#ruler').setAttribute('aria-pressed',mode==='size');
  let content='';$('#markers').replaceChildren();$('#dims').replaceChildren();selected=-1;
@@ -1024,11 +1085,11 @@ function paintUI(){
  $('#controls').hidden=movie;$('#movie').hidden=!movie;$('#tools').hidden=movie;$('#tip').style.opacity=mode==='home'&&!movie&&!moved?'1':'0';
  if(movie)return;
  if(mode==='home'){
- content='<div class="copy"><div class="over">Мягкая кровать</div><h1>Вертикаль</h1><div class="spec"><b>160 × 200 см</b><i class="divider"></i><button data-do="cloth" title="Рассмотреть ткань крупным планом"><span class="swatch"></span>Велюр</button></div><button class="play" data-do="film"><i>'+icon('play')+'</i>Смотреть презентацию</button></div>';
+ content='<div class="copy"><div class="over">Мягкая кровать</div><h1>Вертикаль</h1><div class="spec"><b>160 × 200 см</b><i class="divider"></i>'+tones()+'<button data-do="cloth" class="fabricname" title="Рассмотреть ткань крупным планом"><span data-f="name">'+fabric.name+'</span></button></div><button class="play" data-do="film"><i>'+icon('play')+'</i>Смотреть презентацию</button></div>';
  }else if(mode==='lift'){
  content=writeStory('Подъёмное основание','Место для <br><em>хранения</em>','<p>Два отделения под матрасом. В одном можно хранить бельё, в другом запасное одеяло и подушки.</p>'+txtButton('Опустить основание','home','down'))
  }else if(mode==='cloth'){
- content=writeStory('Обивка','Мягкий <br><em>велюр</em>','<p>Серо-коричневый оттенок. На свету короткий ворс светлеет, а у швов становится глубже.</p>'+txtButton('К кровати','home'))
+ content=writeStory('Обивка','<span data-f="title">'+fabric.title+'</span>','<div class="spec">'+tones()+'<span data-f="tone">'+fabric.tone+'</span></div><p data-f="text" style="max-width:20em">'+fabric.text+'</p>'+txtButton('К кровати','home'))
  }else if(mode==='size'){
  content=writeStory('Габариты','Размеры <br><em>кровати</em>','<p>Спальное место 160 × 200 см.<br>Общая длина 216 см.<br>Общая ширина 175 см.<br>Изголовье 110 см, толщина 10 см.<br>Царги высотой 30 см, толщиной 6 см.</p>'+txtButton('Скрыть размеры','home'))
  }else if(mode==='soft'){
@@ -1039,17 +1100,16 @@ function paintUI(){
  $('#markers').innerHTML=items.map(([a],i)=>'<button data-pick="'+i+'" aria-label="'+a+'" aria-pressed="false">'+(i+1)+'</button>').join('');
  }
  $('#story').innerHTML=content;
- if($('.swatch'))$('.swatch').style.backgroundImage='url('+swatch+')';
  if(list[mode])pick(0)
 }
 function pick(i){if(!list[mode])return;selected=i;$$('[data-pick]').forEach(el=>el.setAttribute('aria-pressed',+el.dataset.pick===i));$('.more').textContent=list[mode][i][1];wake()}
-$('#telegram').href+='?text='+encodeURIComponent('Здравствуйте! Подскажите, пожалуйста, стоимость комплекта «Вертикаль» 160 × 200 см в серо-коричневом велюре с подъёмным основанием и матрасом «Лакстон Классик» 160 × 200 см.');
 $('#order').onclick=()=>{if(movie&&!paused)togglePlay();$('#offer').showModal()};
 $('#close').onclick=()=>$('#offer').close();
 $('#offer').addEventListener('click',e=>{if(e.target===$('#offer')){let b=e.target.getBoundingClientRect();if(e.clientX<b.left||e.clientX>b.right||e.clientY<b.top||e.clientY>b.bottom)e.target.close()}});
 root.addEventListener('click',e=>{
  let button=e.target.closest('button');
  if(!button)return;
+ if(button.dataset.tone){dress(fabrics.find(f=>f.id===button.dataset.tone));return}
  if(button.dataset.pick!==undefined){pick(+button.dataset.pick);return}
  let k=button.dataset.do||button.dataset.mode;
  if(k==='film')return startMovie();
@@ -1134,7 +1194,7 @@ const shots=[
 ].map(([time,k,ex])=>({time,q:state(k,ex)}));
 const chapters=[
  [0,'Мягкая кровать','Вертикаль','Спальное место 160 × 200 см'],
- [5.8,'Велюр','Игра <br><em>света</em>','Короткий ворс меняет оттенок, когда вы смотрите на ткань под другим углом.'],
+ [5.8,'','Игра <br><em>света</em>','Короткий ворс меняет оттенок, когда вы смотрите на ткань под другим углом.'],
  [11.8,'Подъёмное основание','Больше <br><em>места</em>','Два отделения для постельного белья и сезонных вещей.'],
  [26,'Конструкция','Детали <br><em>кровати</em>','Гнутые ламели опираются на металлическую раму. Мягкая обивка идёт по всему периметру.'],
  [34.5,'Лакстон Классик · 25 см','Слои <br><em>матраса</em>','Трикотаж, упругая пена Eco Foam, термовойлок и независимые пружины Multi.'],
@@ -1306,7 +1366,7 @@ window.addEventListener('keydown',e=>{
 function quality(on){if(sharp===on||abs(fine-coarse)<.05)return false;sharp=on;renderer.setPixelRatio(on?fine:coarse);return true}
 function loop(now){
  quality(false);
- raf=0;let dt=clip((now-lastTime)/1000,0,.09);lastTime=now;let busy=false;
+ raf=0;let dt=clip((now-lastTime)/1000,0,.09);lastTime=now;let busy=runDye(now);
  if(movie){
  if(!paused){movieTime+=dt;busy=true}
  if(movieTime>=46){movieTime=46;runMovie(46);setMode('home')}else runMovie(movieTime)
@@ -1335,7 +1395,7 @@ window.addEventListener('resize',resize);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden){lastTime=performance.now();wake()}});
 canvas.addEventListener('webglcontextlost',e=>{e.preventDefault();$('#pending').hidden=false;$('#pending').style.opacity=1});
 canvas.addEventListener('webglcontextrestored',()=>{wake();$('#pending').hidden=true});
-resize();paintUI();
+resize();dress(fabric,true);paintUI();
 if(!reduce){cur=state('home',{az:43,el:15.5,zoom:.941});transition=[{a:{...cur},b:state('home'),duration:2.9,via:0}];actStart=performance.now()}
 wake();
 requestAnimationFrame(()=>requestAnimationFrame(()=>{$('#pending').style.opacity='0';$('#pending').style.pointerEvents='none';setTimeout(()=>$('#pending').hidden=true,460)}));
