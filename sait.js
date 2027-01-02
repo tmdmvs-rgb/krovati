@@ -36,7 +36,7 @@ function open3d(id,name){
 function button(cls,text){
   var b=document.createElement('button');b.type='button';b.className=cls;b.innerHTML=CUBE+'<span>'+text+'</span>';
   ['mousedown','pointerdown','touchstart'].forEach(function(t){b.addEventListener(t,function(e){e.stopPropagation()},{passive:true})});
-  b.addEventListener('click',function(e){e.preventDefault();e.stopPropagation();open3d(b.getAttribute('data-id'),b.getAttribute('data-name'))});return b}
+  b.addEventListener('click',function(e){e.preventDefault();e.stopPropagation();run();if(b.parentNode)open3d(b.getAttribute('data-id'),b.getAttribute('data-name'))});return b}
 function set(b,id,name){if(b.getAttribute('data-id')!==id){b.setAttribute('data-id',id);b.setAttribute('data-name',name);b.setAttribute('aria-label',name+': посмотреть в 3D')}}
 function run(){
   document.querySelectorAll('.product-item').forEach(function(c){
@@ -46,14 +46,14 @@ function run(){
       if(!box)return;if(getComputedStyle(box).position==='static')box.style.position='relative';b=button('k3d-tag','3D');box.appendChild(b)}
     set(b,id,title(n.textContent))});
   var p=document.querySelector('.product-popup');if(!p)return;
-  var s=p.querySelector('.product-popup__sku'),h=p.querySelector('.product-popup__name'),t=s&&slug(s.textContent)?s:h,id=t&&slug(t.textContent),b=p.querySelector('.k3d-btn');
+  var s=p.querySelector('.product-popup__sku'),h=p.querySelector('.product-popup__name'),t=h||s,id=t&&slug(t.textContent),b=p.querySelector('.k3d-btn');
   if(!id){b&&b.remove();return}
   var a=p.querySelector('.stz-card__btns')||p.querySelector('.product-popup__modifiers')||p.querySelector('.product-popup__product-info');if(!a)return;
   if(!b)b=button('k3d-btn','Посмотреть в 3D');
   if(a.className.indexOf('stz-card__btns')>=0){if(a.firstChild!==b)a.insertBefore(b,a.firstChild)}else if(!b.parentNode)a.parentNode.insertBefore(b,a.nextSibling);
   set(b,id,title(t.textContent));
 }
-var w;function later(){clearTimeout(w);w=setTimeout(run,200)}
+var w;function later(){if(!w)w=setTimeout(function(){w=0;run()},80)}
 function start(){new MutationObserver(later).observe(document.body,{childList:true,subtree:true,characterData:true});run()}
 document.body?start():document.addEventListener('DOMContentLoaded',start);
 })();
