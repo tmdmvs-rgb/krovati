@@ -67,6 +67,14 @@ p{font-size:clamp(14px,1.11vw,21px);line-height:1.58;margin:1.2em 0;color:#57514
 @media(max-width:830px),(max-aspect-ratio:1/1){.tones{grid-template-columns:repeat(7,auto);justify-content:space-between;gap:10px 0}.kinds{width:auto;margin-left:auto}.kinds button{position:relative}.kinds button:after{content:"";position:absolute;inset:-7px 0}}
 @media(max-width:350px){.kinds button{font-size:.78em;padding:.42em .6em}.kinds{gap:4px}}
 .fabricname{text-decoration:underline;text-decoration-color:#a49a8b;text-decoration-thickness:1px;text-underline-offset:5px}
+.fabricname{order:10}
+.legrow{position:relative;display:grid;grid-template-columns:repeat(4,3.3em);gap:7px;order:11;width:100%}
+.legrow span{grid-column:1/-1;order:-1;line-height:1.15;white-space:nowrap}
+.legrow b{font-weight:400;display:inline-block}
+.legrow button{height:2.9em;border-radius:12px;padding:3px;display:grid;place-items:center;box-shadow:inset 0 0 0 1px #a49a8b70;background:#fffdf866;transition:background .2s,box-shadow .2s}
+.legrow img{display:block;width:100%;height:100%;object-fit:contain;min-width:0;min-height:0;pointer-events:none}
+.legrow button[aria-pressed=true]{background:#fffdf8;box-shadow:inset 0 0 0 2px #39342b}
+.legrow button:not([aria-pressed=true]):hover{background:#fffdf8}
 .play,.textbutton{font-size:clamp(14px,1vw,20px);font-weight:500;gap:13px;margin-top:clamp(24px,5.3vh,70px)}
 .play i,.textbutton i{width:48px;height:48px;border-radius:100%;display:grid;place-items:center;border:1px solid #73655669;transition:background .25s,color .25s}
 .play i svg{width:17px;margin-left:2px}
@@ -186,6 +194,11 @@ p{font-size:clamp(14px,1.11vw,21px);line-height:1.58;margin:1.2em 0;color:#57514
  #controls button{padding:0 12px}
 }
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+@media(max-width:830px),(max-aspect-ratio:1/1){.legrow{display:flex;gap:4px}.legrow span{position:absolute;right:0;bottom:calc(100% + var(--lg,10px));white-space:nowrap}.legrow span i{display:none}.legrow button{flex:1 1 0;min-width:0;max-width:46px;height:auto;aspect-ratio:1/1.08;padding:2px;border-radius:9px}.spec{row-gap:10px}}
+@media(max-height:720px) and (max-aspect-ratio:1/1){.spec{row-gap:8px;--lg:8px}.copy{position:relative}.play{position:absolute;right:0;top:0;margin:0;font-size:0;gap:0}}
+@media(max-height:530px) and (min-aspect-ratio:1/1){.legrow{display:flex;gap:4px}.legrow span{position:absolute;right:0;bottom:calc(100% + var(--lg,10px));white-space:nowrap}.legrow span i{display:none}.legrow button{flex:1 1 0;min-width:0;max-width:46px;height:auto;aspect-ratio:1/1.08;padding:2px;border-radius:9px}.spec{row-gap:7px;--lg:7px}.legrow{gap:3px}.copy{position:relative}.play{position:absolute;right:0;top:0;margin:0;font-size:0;gap:0}}
+@media(min-height:531px) and (max-height:720px) and (min-width:831px) and (min-aspect-ratio:1/1){.spec{row-gap:10px;--lg:10px}.legrow button{height:2.45em}.play{margin-top:13px}}
+@media(min-width:831px) and (min-aspect-ratio:1/1){.legrow b::first-letter{text-transform:lowercase}}
 </style>
 </head>
 <body>
@@ -227,6 +240,7 @@ p{font-size:clamp(14px,1.11vw,21px);line-height:1.58;margin:1.2em 0;color:#57514
  <p>Уточните стоимость кровати с матрасом и доставкой в ваш город.</p>
  <div class="pair"><span>Кровать</span><strong>Диагональ Лайт</strong></div>
  <div class="pair"><span>Обивка</span><strong id="orderfabric"></strong></div>
+ <div class="pair"><span>Ножки</span><strong id="orderlegs"></strong></div>
  <div class="pair"><span>Спальное место</span><strong>160 × 200 см</strong></div>
  <div class="pair"><span>Матрас</span><strong>Лакстон Классик</strong></div>
  <div class="pair"><span>Основание</span><strong>Подъёмное</strong></div>
@@ -329,6 +343,13 @@ for(let f of fabrics){let img;Object.defineProperty(f,'image',{get:()=>img||(img
 // Начальный цвет можно задать в адресе: ?color=best-cream. Старые названия цветов ведут к ближайшему оттенку.
 const asked=new URLSearchParams(location.search).get('color'),former={"lightgrey": "best-silver"};
 let fabric=fabrics.find(f=>f.id===(former[asked]||asked))||fabrics.find(f=>f.id==='best-silver');
+// gap: просвет под царгой. Высокие ножки утоплены в короб на 2 см.
+const legKinds=[{"id": "low", "name": "Без ножек", "order": "Без ножек, низкие опоры", "ask": "без ножек", "gap": 2.1, "drop": 0, "w": [1, 0, 0], "photo": "data:image/webp;base64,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"},
+ {"id": "black", "name": "Чёрный мат, 13 см", "order": "Чёрные матовые, 13 см", "ask": "с чёрными матовыми ножками 13 см", "gap": 11, "drop": 0, "w": [0, 0, 1], "photo": "data:image/webp;base64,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"},
+ {"id": "gloss", "name": "Чёрный глянец, 15 см", "order": "Чёрные глянцевые, 15 см", "ask": "с чёрными глянцевыми ножками 15 см", "gap": 13, "drop": 0, "w": [0, 0, 1], "photo": "data:image/webp;base64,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"},
+ {"id": "wood", "name": "Деревянные, 15 см", "order": "Деревянные, 15 см", "ask": "с деревянными ножками 15 см", "gap": 13, "drop": 0, "w": [0, 0, 1], "photo": "data:image/webp;base64,UklGRpoGAABXRUJQVlA4WAoAAAAQAAAAMgAAawAAQUxQSGoCAAANkGRt2zE534+y7aq2MYoz8gq4gYzNPdgcaQlZRKa2VbbxhW91P+/peUQ4cBtJkXwMs3BXPdNvEMMuqYNTFtVg0jSTphqVej6dyWTSuUK53u4NxAovS2elIC82Xyj45+JzmEWzXMimM18efx9q5KxY0UVRDCab2+cPhILxkbu3ukMcl2K1FyV4xn2Ypm4UgIu2ZwvN7kQQyjpaoAMhakO2PMD4QRuXGN+HEAwmGOhxDEm/bXWD/CT5uxidCinRx6h3SWMSo2RkGJlVGeJAj9SSDCxehgT5BgwJig8Y7sYERq/AsK12lTQJUhswxKFopJh9IBmV3JYE+cm9rXHJYEIyhG5C4KcPZRQVujxD/bTrFI8KUlEosR5IQaOMSpA0w0jxnZmaYmAKonyjuHWG0EV7IN0i2ZxIkGaLYWRZZ5BV6DkKP30YogxxcOsMIn0GY6htyR8MI/tZhpGdCoN6j9pWGKVgotpMC8oPlWqB2ihfOOLwiZKExeEz2cwKlK8MetTsqSRRGjUqDgGUok51pjZYYVNx8HbXRhziPHFguBthSJCSQGmVqQUqilISVBwcKGmFmjwHKOTIMIekRPnIUaWfGQy+MWiXGBJU6VG9mRO2clKF7RIoXxUqDn2GOCQkQ8mlYIX9ZW3EoZOnqjSGUqNWJTNsQ3kTwanB+gYqDqEOQxxiuMJeI8vgFwb9nwxxqDcIRj+sO9GpOOgMfaafJQ64KmVe05KCIUEjHIUdYehORNkF8t5AuXcAE4juJUF5pO5WEJ9f0+jjPrRtq1dXVvdO7fNDOSxOx544Z5fngivcdD/3+snzjFHQFwFWUDggCgQAABAWAJ0BKjMAbAA+QRqJQ6KhoRv8lkgoBASxgGKF76jU2GE+BHaE9O3/M6f8xs2wB51PD0+W6FuSL8XEr3KfRUZndDPrP7jT9Q+mzq/6LHcyinhZ8pJaBxUbJcGJO287A+c0ryDW5v0xgGn1JynO4gGMKhspT152gEm+ETvjzXv0fmM11g1aYFiOucNHAxNkMv99AtE8Kq8mxiXflKD5dtfjmB8P6xCn4ddmVLCh3JjLHVvzEzll6moAAP78oT/oufd8XV+XTHiqSX5bmYf6pDxYV/hK770ZgkNmjXFhkt8/AamRkJeohfsfzhXbNnW2GSDuRG1WFbOmTEAsBkGjozXyMHacaFPkF4RMfdYrE/+gYfwm/m+/d8yUMXsZgLmnG+os4qdG6NF80ym8kx/VVgzo5a5zmIQRHGdAWaVAYkIUUTsQQVzi/WtcsleoyBIVv/eH2mo5lkkex50jAicfNCO+vln2z82YeSQpKgLTFp010gzpffceAkvrpjBOpLow/SUZqXU7hAzPQBLV9UhBvspDrMpycOd//3XievspgSFW+x48QHtu18vHtfcPPiEJarAnEgWI0JBXX9uAZgTzzxfxkuXmOlVwDq6fwZHW/yjFioxzyRizmvhVxDyn0f31FVH2xOIAsmBWKnWhNjUjv3wRCt38CJ1aBMBWdry+K5oNnM5cd5hQgNRd1PHX26Ozau7odgalfs8bzgnynpDZEJomSV17fuoY/bsvxajiRGnG79/tZZuh/Htf//2cjEYkYRkXftxlFhJ/Wmj81UXuyyKZKuUlOMlUZH9jfOAqvj7ppol65kR5MfJn50j6e73eKhOLbHoYf76w/BJIgT/4c799LMKLlVAQW6m8EJ2UuZ7Naw//8WCted8HawZwFoFBbQNbp5PmRf+hvfp1S3uTxwbPa2FAAtgDgo3xA13jHXF8mkbNtc7vGZpbWiKJzrV7256nFyJXxs7d4Rgqe4PuxIPgDzJVrM0HkFfNoCN7dNUoeupBh4hATIFn0EyxzSvWIWuXosUkM1UEz6aptlVyGly5hLpeqRwCtNnaBjaC9XQubXXup6ZZ5pQSDgBTSHp97FzpLhbPwoC+QOaQTHhkFMfSrnbSRb8tG9fW2Ch1gLsh9AhBh2lpnr5f//pMyIPtzQ2yluOE+Z55798ydB+y2CB6DcjPS0nSZSHgca23MlfDgO6cXAKJwpURyYHNO11HUubJAcVdgyRJ2MLPGm4vaQRfKRRLHIXBVlViJdXiGESoSGNZsyhQxDcRHrc4ID4GhEssr7F50Pwn46RsVjUkGzfWDytOdeTPuQefM+9okxlJKlO4eCK/qZI2wnbdVZPf+O1GYWOf6RfT1NMcW5pDtrEpH+TP9B61QAAA"}];
+// Ножки тоже можно задать в адресе: ?legs=wood.
+let legKind=legKinds.find(k=>k.id===new URLSearchParams(location.search).get('legs'))||legKinds[0];
 const florals=tile(paint(1024,1024,c=>{
  c.fillStyle='#fffeff';c.fillRect(0,0,1024,1024);
  function stroke(path,w,col){c.strokeStyle=col;c.lineWidth=w;c.lineCap='round';c.stroke(new Path2D(path))}
@@ -342,7 +363,7 @@ const florals=tile(paint(1024,1024,c=>{
  stroke('M-46 177 Q-112 268 -264 198 C-318 164 -293 97 -261 105 Q-221 114 -244 149',8,'#edeae6');
  }c.restore()}
 }));
-const shared={calm:{value:0},noiseMap:{value:tile(cloth)},brocade:{value:florals},velourMap:{value:tile(velour)},lift:{value:0},apart:{value:0},peel:{value:0},ball:{value:V(0,999,0)},press:{value:0}};
+const shared={calm:{value:0},noiseMap:{value:tile(cloth)},brocade:{value:florals},velourMap:{value:tile(velour)},lift:{value:0},apart:{value:0},peel:{value:0},ball:{value:V(0,999,0)},press:{value:0},stand:{value:V(1,0,0)},boxy:{value:0}};
 const vert=`
  varying vec3 normalW,wp,loc;
  varying vec2 tc;
@@ -687,7 +708,7 @@ function panel(parent,w,h,d,seams,back,plain=0){
  }
  return mesh(parent,makeGeo(v,idx,uv,nor),cloth);
 }
-panel(group(head,0,-10,0),168,90,3.8,[[31.9, 0, -35.7, 60], [66.1, 0, -1.4, 60], [99.9, 0, 32.3, 60], [133.7, 0, 66.1, 60], [167.5, 0, 99.9, 60], [201.8, 0, 134.2, 60], [235.6, 0, 168.0, 60]],null,30);
+const headPanel=group(head,0,-10,0);panel(headPanel,168,90,3.8,[[31.9, 0, -35.7, 60], [66.1, 0, -1.4, 60], [99.9, 0, 32.3, 60], [133.7, 0, 66.1, 60], [167.5, 0, 99.9, 60], [201.8, 0, 134.2, 60], [235.6, 0, 168.0, 60]],null,30);
 panel(foot,168,30,3,[],lining);
 box(cross,161,19.5,3.8,lining,0,0,0,.35);
 for(let s of [-1,1]){
@@ -696,6 +717,57 @@ for(let s of [-1,1]){
  box(shelf,162,1.4,100.5,board,0,0,0,.22);
 }
 box(head,161.2,24,1.6,lining,0,-42.6,2.4,.2);
+// Ножки. Верх ножки на уровне низа царги, при смене они плавно вырастают.
+const legSets={low:[]},legWood=mat(0xd2a468,5),legBlack=mat(0x232222),legGloss=mat(0x3b3938,6),legChrome=mat(0xdfe2e4,6);
+const turned=(r,h,e)=>{let p=[[0,0]];for(let i=0;i<=8;i++){let a=i/8*pi/2;p.push([r-e+e*sin(a),e-e*cos(a)])}p.push([r,h]);return new T.LatheGeometry(p.map(([x,y])=>new T.Vector2(x,y)),40)};
+// Ставит ножку под углом короба. Угол ножки смотрит наружу.
+function legSet(id,h,make,x,z,heads){
+ legSets[id]=[];
+ for(let s of [-1,1])for(let t of heads?[-1,1]:[1]){
+  let top=t>0?group(foot,x*s,-15,z-foot.position.z):group(head,x*s,-55,-z-head.position.z),leg=group(top,0,-h,0);
+  leg.rotation.y=s>0?(t>0?0:pi/2):(t>0?-pi/2:pi);make(leg);legSets[id].push(top)
+ }
+}
+// Угловая ножка по фото: две стенки под прямым углом, плавно расходятся кверху. prof: [высота, ширина стенки].
+function corner(l,prof,m,t,r){
+ let [y0]=prof[0],y1=prof[prof.length-1][0],c=new T.SplineCurve(prof.map(([y,w])=>new T.Vector2(w,y))).getPoints(28);
+ let wing=out=>{let sh=new T.Shape([new T.Vector2(0,y0),...c,new T.Vector2(0,y1)].map(p=>new T.Vector2(p.x*out,p.y)));return new T.ExtrudeGeometry(sh,{depth:t,bevelEnabled:true,bevelSize:.06,bevelThickness:.06,bevelSegments:2})};
+ mesh(l,wing(-1),m,0,0,-t-(r>1?.5:0));
+ mesh(l,wing(1),m,-t-(r>1?.5:0),0,0).rotation.y=pi/2;
+ let b=mesh(l,turned(r,y1-y0,r*.45),m,-r*.86,y0,-r*.86);return b
+}
+// Угловая косынка: стальной треугольник под углом короба, к нему крепится высокая ножка.
+function gusset(l,h,x=0,z=0){
+ let sh=new T.Shape([[3.6,5],[3.6,-11],[1,-11],[-12.4,2.4],[-12.4,5]].map(([x,y])=>new T.Vector2(x,y)));
+ mesh(l,new T.ExtrudeGeometry(sh,{depth:.3,bevelEnabled:false}),bracketMat,x,h+.28,z).rotation.x=pi/2
+}
+legSet('wood',13,l=>{mesh(l,turned(2.5,12.7,.55),legWood);gusset(l,13)},77.8,98,true);
+legSet('black',11,l=>{corner(l,[[0,2],[4.5,2.6],[7.6,3.5],[9.3,5],[10.3,7],[10.7,8.4]],legBlack,.4,.4);gusset(l,11,-2.3,-1.8)},80.3,100.5,true);
+legSet('gloss',13,l=>{corner(l,[[0,1.5],[7.5,2.2],[10.6,3.1],[11.9,4.7],[12.7,8]],legGloss,.7,1.12);gusset(l,13,-2.3,-1.8)},80.3,100.5,true);
+// Низкая чёрная опора под боковой царгой.
+for(let w of walls)for(let t of [-1,1]){let g=group(w,t*92,-15,0);box(g,5.3,2.05,2.1,legBlack,0,-1.03,0,.18);legSets.low.push(g)}
+const stand={gap:legKind.gap,drop:legKind.drop,w:[...legKind.w],grow:Object.fromEntries(legKinds.map(k=>[k.id,+(k===legKind)]))};
+let standing=null;
+function placeLegs(){
+ headPanel.position.y=-10-stand.drop;shadow.position.y=5-stand.gap;shared.stand.value.set(...stand.w);shared.boxy.value=(stand.grow.square||0)+(stand.grow.steel||0);
+ for(let k in legSets)for(let g of legSets[k]){g.visible=stand.grow[k]>.01;g.scale.y=max(.01,stand.grow[k])}
+}
+function setLegs(k){
+ if(k===legKind)return;
+ legKind=k;standing={from:JSON.parse(JSON.stringify(stand)),start:performance.now()};
+ for(let b of $$('[data-leg]'))b.setAttribute('aria-pressed',b.dataset.leg===k.id);
+ for(let el of $$('#story [data-legname]'))el.textContent=k.name;
+ dress(fabric,true)
+}
+function runLegs(now){
+ if(!standing)return false;
+ let k=reduce?1:S((now-standing.start)/650),a=standing.from;
+ stand.gap=mix(a.gap,legKind.gap,k);stand.drop=mix(a.drop,legKind.drop,k);
+ stand.w=a.w.map((v,i)=>mix(v,legKind.w[i],k));
+ for(let id in stand.grow)stand.grow[id]=mix(a.grow[id],+(id===legKind.id),k);
+ if(k>=1)standing=null;
+ placeLegs();return true
+}
 // Крепёж сделан по фотографиям и видео. Детали одного узла сварены в одну сетку, чтобы не нагружать телефон.
 function weld(parent,parts,m){
  let v=[],uv=[],no=[],idx=[],at=new T.Vector3(),turn=new T.Matrix3();
@@ -958,7 +1030,7 @@ function alpha(materials,amount){
 const shadow=mesh(scene,new T.PlaneGeometry(900,900),new T.ShaderMaterial({
  vertexShader:`varying vec3 p;void main(){p=(modelMatrix*vec4(position,1.)).xyz;gl_Position=projectionMatrix*viewMatrix*vec4(p,1.);}`,
  fragmentShader:`
- varying vec3 p;uniform float apart,lift,peel;
+ varying vec3 p;uniform float apart,lift,peel,boxy;uniform vec3 stand;
  float boxBlur(vec2 pos,vec2 size,float fade){
   vec2 q=abs(pos)-size;
   float sd=length(max(q,vec2(0.)))+min(max(q.x,q.y),0.);
@@ -969,15 +1041,19 @@ const shadow=mesh(scene,new T.PlaneGeometry(900,900),new T.ShaderMaterial({
  float soft(vec2 pos,vec2 size,float blur){vec2 k=.5*(erfv((pos+size)/blur)-erfv((pos-size)/blur));return k.x*k.y;}
  void main(){
  vec2 xz=p.xz+vec2(0.,2.);
- float oc=(1.-.45*soft(xz,vec2(83.5,104.),2.6))*(1.-.50*soft(xz,vec2(83.5,104.),7.));
- oc*=1.-.40*soft(xz-vec2(4.,-3.),vec2(83.,104.),15.);
+ float low=(1.-.45*soft(xz,vec2(83.5,104.0),2.6))*(1.-.50*soft(xz,vec2(83.5,104.0),7.))*(1.-.40*soft(xz-vec2(4.,-3.),vec2(86.,106.),15.));
+ float mid=(1.-.52*soft(xz,vec2(84.5,104.5),6.))*(1.-.42*soft(xz,vec2(86.,106.),12.))*(1.-.36*soft(xz-vec2(5.,-4.),vec2(86.,106.),18.));
+ float top=(1.-.56*soft(xz,vec2(81.,101.),15.))*(1.-.36*soft(xz-vec2(5.,-4.),vec2(85.,105.),27.));
+ float oc=dot(stand,vec3(low,mid,top));
  oc*=1.-.26*soft(xz-vec2(15.,-11.),vec2(85.,104.),36.);
  oc*=1.-.17*soft(xz-vec2(34.,-26.),vec2(92.,104.),72.);
  oc*=1.-.15*soft(xz-vec2(46.,-128.),vec2(86.,26.),52.);
  oc=1.-oc;
  oc+=.06*lift*boxBlur(xz-vec2(62.,-28.),vec2(104.,106.),56.);
- vec2 ft=abs(p.xz)-vec2(75.,92.);
- float feet=.48*boxBlur(ft,vec2(7.7,6.8),5.)+.54*boxBlur(ft,vec2(6.,5.6),.82);
+ vec2 ft=abs(p.xz)-vec2(82.3,92.),f5=abs(p.xz)-vec2(79.1,100.3),fh=abs(p.xz)-vec2(78.5,98.7);
+ float feet=stand.x*(.3*boxBlur(ft,vec2(2.,3.6),3.)+.4*boxBlur(ft,vec2(1.,2.6),.6));
+ feet+=stand.y*mix(.3*(1.-smoothstep(1.,8.,length(f5)))+.35*(1.-smoothstep(2.6,4.4,length(f5))),.3*boxBlur(f5,vec2(6.5,6.),5.)+.2*boxBlur(f5,vec2(5.4,5.4),2.6),boxy);
+ feet+=stand.z*(.2*(1.-smoothstep(.5,8.,length(fh-vec2(1.,-1.))))+.3*(1.-smoothstep(1.2,3.4,length(fh))));
  float pieces=.22*boxBlur(xz,vec2(98.,120.),57.);
  pieces+=.12*boxBlur(vec2(xz.x,xz.y+142.),vec2(84.,9.),23.);
  pieces+=.1*boxBlur(vec2(abs(xz.x)-125.,xz.y),vec2(4.,105.),30.);
@@ -1070,6 +1146,7 @@ let mode='home',movie=false,paused=false,sceneName='',movieTime=0,moved=false,tr
 function txtButton(label,action,ico='back'){return '<button class="textbutton" data-do="'+action+'"><i>'+icon(ico)+'</i>'+label+'</button>'}
 const writeStory=(label,heading,detail)=>'<div class="copy"><div class="over">'+label+'</div><h2>'+heading+'</h2>'+detail+'</div>';
 const swatches=()=>fabrics.filter(f=>f.kind===fabric.kind).map(f=>'<button data-tone="'+f.id+'" title="'+f.name+'" aria-label="'+f.name+'" aria-pressed="'+(f===fabric)+'"><span class="swatch" style="background-image:url('+f.image+')"></span></button>').join('');
+const legRow=()=>'<div class="legrow" role="group" aria-label="Ножки">'+legKinds.map(k=>'<button data-leg="'+k.id+'" title="Ножки: '+k.name+'" aria-label="Ножки: '+k.name+'" aria-pressed="'+(k===legKind)+'"><img alt="" src="'+k.photo+'"></button>').join('')+'<span><i style="font-style:normal">Ножки: </i><b data-legname>'+legKind.name+'</b></span></div>';
 const tones=()=>'<div class="tones" role="group" aria-label="Цвет обивки">'+swatches()+'</div>';
 let dye=null;
 const telegram=$('#telegram').href;
@@ -1081,8 +1158,8 @@ function dress(f,instant){
  if(instant){for(let m of upholstery)m.uniforms.tint.value.set(f.tint);shared.calm.value=f.calm}
  for(let el of $$('#story [data-f]'))el.innerHTML=f[el.dataset.f];
  for(let b of $$('[data-tone]'))b.setAttribute('aria-pressed',b.dataset.tone===f.id);
- $('#orderfabric').textContent=f.order;chapters[1][1]=f.name;
- $('#telegram').href=telegram+'?text='+encodeURIComponent('Здравствуйте! Подскажите, пожалуйста, стоимость комплекта «Диагональ Лайт» 160 × 200 см '+f.ask+' с подъёмным основанием и матрасом «Лакстон Классик» 160 × 200 см.');
+ $('#orderfabric').textContent=f.order;$('#orderlegs').textContent=legKind.order;chapters[1][1]=f.name;
+ $('#telegram').href=telegram+'?text='+encodeURIComponent('Здравствуйте! Подскажите, пожалуйста, стоимость комплекта «Диагональ Лайт» 160 × 200 см '+f.ask+' '+legKind.ask+', с подъёмным основанием и матрасом «Лакстон Классик» 160 × 200 см.');
  wake()
 }
 // Плавная смена цвета за полсекунды.
@@ -1103,13 +1180,13 @@ function paintUI(){
  $('#controls').hidden=movie;$('#movie').hidden=!movie;$('#tools').hidden=movie;$('#tip').style.opacity=mode==='home'&&!movie&&!moved?'1':'0';
  if(movie)return;
  if(mode==='home'){
- content='<div class="copy"><div class="over">Мягкая кровать</div><h1>Диагональ Лайт</h1><div class="spec"><b>160 × 200 см</b><i class="divider"></i>'+tones()+'<button data-do="cloth" class="fabricname" title="Рассмотреть ткань крупным планом"><span data-f="name">'+fabric.name+'</span></button></div><button class="play" data-do="film"><i>'+icon('play')+'</i>Смотреть презентацию</button></div>';
+ content='<div class="copy"><div class="over">Мягкая кровать</div><h1>Диагональ Лайт</h1><div class="spec"><b>160 × 200 см</b><i class="divider"></i>'+tones()+'<button data-do="cloth" class="fabricname" title="Рассмотреть ткань крупным планом"><span data-f="name">'+fabric.name+'</span></button>'+legRow()+'</div><button class="play" data-do="film"><i>'+icon('play')+'</i>Смотреть презентацию</button></div>';
  }else if(mode==='lift'){
  content=writeStory('Подъёмное основание','Место для <br><em>хранения</em>','<p>Два отделения под матрасом. В одном можно хранить бельё, в другом запасное одеяло и подушки.</p>'+txtButton('Опустить основание','home','down'))
  }else if(mode==='cloth'){
  content=writeStory('Обивка','<span data-f="title">'+fabric.title+'</span>','<div class="spec">'+tones()+'<span data-f="tone">'+fabric.tone+'</span></div><p data-f="text" style="max-width:20em">'+fabric.text+'</p>'+txtButton('К кровати','home'))
  }else if(mode==='size'){
- content=writeStory('Габариты','Размеры <br><em>кровати</em>','<p>Спальное место 160 × 200 см.<br>Общая длина 210 см.<br>Общая ширина 168 см.<br>Изголовье 90 см, толщина 4 см.<br>Царги высотой 30 см, толщиной 3 см.</p>'+txtButton('Скрыть размеры','home'))
+ content=writeStory('Габариты','Размеры <br><em>кровати</em>','<p>Спальное место 160 × 200 см.<br>Общая длина 210 см.<br>Общая ширина 168 см.<br>Изголовье 90 см, толщина 4 см.<br>Царги высотой 30 см, толщиной 3 см.<br>Ножки: '+legKind.order.toLowerCase()+'.</p>'+txtButton('Скрыть размеры','home'))
  }else if(mode==='soft'){
  content=writeStory('Лакстон Классик','Мягкое <br><em>касание</em>','<p>Матрас средней жёсткости. Нажмите на стёжку, чтобы увидеть, как она прогибается и восстанавливает форму.</p>'+txtButton('Повторить нажатие','again','reset'))
  }else if(list[mode]){
@@ -1128,6 +1205,7 @@ root.addEventListener('click',e=>{
  let button=e.target.closest('button');
  if(!button)return;
  if(button.dataset.kind){if(button.dataset.kind!==fabric.kind)dress(fabrics.find(f=>f.id===fabric.twin));return}
+ if(button.dataset.leg){setLegs(legKinds.find(k=>k.id===button.dataset.leg));return}
  if(button.dataset.tone){dress(fabrics.find(f=>f.id===button.dataset.tone));return}
  if(button.dataset.pick!==undefined){pick(+button.dataset.pick);return}
  let k=button.dataset.do||button.dataset.mode;
@@ -1263,7 +1341,7 @@ function framing(q){
  function bounds(obj,w,h,d,x=0,y=0,z=0){
  for(let a of [-1,1])for(let b of [-1,1])for(let c of [-1,1])points.push(V(x+a*w*.5,y+b*h*.5,z+c*d*.5).applyMatrix4(obj.matrixWorld))
  }
- bounds(head,168,90,4,0,-10);bounds(foot,168,30,3.5);walls.forEach(g=>bounds(g,202,30,3));
+ bounds(head,168,90,4,0,-10-stand.drop);bounds(foot,168,30+2*max(0,stand.gap-2.1),3.5);walls.forEach(g=>bounds(g,202,30,3));
  bounds(matt,160,nodes[0].position.y-nodes[6].position.y+1.6,200,0,12.5);
  const blendL=ss(.07,.67,q.peel);
  let center=V(0,mix(53+25*q.apart+23*q.open,113,blendL),-2);
@@ -1319,9 +1397,10 @@ function markers(q){
  for(let [u,v] of [[x,y],[a,b]])html+='<circle cx="'+u+'" cy="'+v+'" r="3" fill="#6d5741" stroke="#fff"/>';
  html+='<g transform="translate('+midX+','+midY+')"><rect x="'+(-w/2)+'" y="-13" width="'+w+'" height="26" rx="13" fill="#fffdf8"/><text font-size="13" fill="#41392f" text-anchor="middle" y="4.6">'+txt+'</text></g>'
  }
- line(V(102,4,-105),V(102,4,105),'210 см',2);
- line(V(-84,104,-104),V(84,104,-104),'168 см');
- line(V(93,5,-105),V(93,95,-105),'90 см',1);
+ const fl=5-legKind.gap,hb=-legKind.drop;
+ line(V(102,fl,-105),V(102,fl,105),'210 см',2);
+ line(V(-84,104+hb,-104),V(84,104+hb,-104),'168 см');
+ line(V(93,5+hb,-105),V(93,95+hb,-105),'90 см',1);
  line(V(94,5,105),V(94,35,105),'30 см',1);
  line(V(-80,59,94),V(80,59,94),'160 см');
  line(V(-72,59,-100),V(-72,59,100),'200 см');
@@ -1385,7 +1464,7 @@ window.addEventListener('keydown',e=>{
 function quality(on){if(sharp===on||abs(fine-coarse)<.05)return false;sharp=on;renderer.setPixelRatio(on?fine:coarse);return true}
 function loop(now){
  quality(false);
- raf=0;let dt=clip((now-lastTime)/1000,0,.09);lastTime=now;let busy=runDye(now);
+ raf=0;let dt=clip((now-lastTime)/1000,0,.09);lastTime=now;let busy=runDye(now);busy=runLegs(now)||busy;
  if(movie){
  if(!paused){movieTime+=dt;busy=true}
  if(movieTime>=46){movieTime=46;runMovie(46);setMode('home')}else runMovie(movieTime)
@@ -1414,7 +1493,7 @@ window.addEventListener('resize',resize);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden){lastTime=performance.now();wake()}});
 canvas.addEventListener('webglcontextlost',e=>{e.preventDefault();$('#pending').hidden=false;$('#pending').style.opacity=1});
 canvas.addEventListener('webglcontextrestored',()=>{wake();$('#pending').hidden=true});
-resize();dress(fabric,true);paintUI();
+placeLegs();resize();dress(fabric,true);paintUI();
 if(!reduce){cur=state('home',{az:43,el:15.5,zoom:.941});transition=[{a:{...cur},b:state('home'),duration:2.9,via:0}];actStart=performance.now()}
 wake();
 requestAnimationFrame(()=>requestAnimationFrame(()=>{$('#pending').style.opacity='0';$('#pending').style.pointerEvents='none';setTimeout(()=>$('#pending').hidden=true,460)}));
