@@ -23,11 +23,11 @@
 - `vertikal-mini.html`: Вертикаль Мини
 - `diagonal-layt.html`: Диагональ Лайт (временно не в списке)
 - `gorizontal-layt.html`: Горизонталь Лайт (временно не в списке)
-- `kristi.html`: Кристи, серая или графитовая (`?color=graphite`)
-- `elias.html`: Элиас
-- `ronda.html`: Ронда
-- `agata.html`: Агата
-- `linda.html`: Линда
+- `kristi.html`: Кристи, серая или графитовая (`?color=graphite`) (временно не в списке)
+- `elias.html`: Элиас (временно не в списке)
+- `ronda.html`: Ронда (временно не в списке)
+- `agata.html`: Агата (временно не в списке)
+- `linda.html`: Линда (временно не в списке)
 - `korsika-mini.html`: Корсика Мини, серая или сливово-серая (`?color=plum`)
 - `korsika-mini-lux.html`: Корсика мини Люкс
 - `podium.html`: Подиум
