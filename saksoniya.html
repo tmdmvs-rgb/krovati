@@ -771,7 +771,7 @@ function panel(parent,w,h,d,seams,back,plain=0){
  }
  return mesh(parent,makeGeo(v,idx,uv,nor),cloth);
 }
-panel(group(head,0,2.5,0),170,115,7.8,{"polys": [[[0, 0, 0], [33, 0, 1], [50, 85, 1], [0, 85, 0]], [[33, 0, 0], [137, 0, 1], [120, 85, 1], [50, 85, 1]], [[137, 0, 0], [170, 0, 0], [170, 85, 1], [120, 85, 1]]], "arch": [9, 32, 3, 3]},null,30);
+panel(group(head,0,-8.75,0),170,92.5,7.8,{"polys": [[[0, 0, 0], [33, 0, 1], [46, 62.5, 1], [0, 62.5, 0]], [[33, 0, 0], [137, 0, 1], [124, 62.5, 1], [46, 62.5, 1]], [[137, 0, 0], [170, 0, 0], [170, 62.5, 1], [124, 62.5, 1]]], "arch": [9, 32, 3, 3]},null,30);
 panel(foot,174,30,6,[],lining);
 // Детали выгибаются целиком: fn меняет точку в координатах группы.
 function bend(g,fn,o=V()){
@@ -783,7 +783,7 @@ function bend(g,fn,o=V()){
 }
 {
  // Тёмная деревянная рама повторяет уступы верха и доходит до пола.
- const A=[9, 32, 3, 3],top=60,bot=-69.8,X=85.2,out=[],inn=[],s=new T.Shape(),dark2=mat(0x6b5d54,5);
+ const A=[9, 32, 3, 3],top=37.5,bot=-69.8,X=85.2,out=[],inn=[],s=new T.Shape(),dark2=mat(0x6b5d54,5);
  for(let i=0;i<=160;i++){let u=1-i/80;out.push([u*(X+2.6),top+2.6-crest(A,min(1,abs(u)))]);inn.push([u*(X-1),top-1-crest(A,abs(u)*(X-1)/X)])}
  s.moveTo(X+2.6,bot);for(let p of out)s.lineTo(...p);s.lineTo(-X-2.6,bot);s.lineTo(-X+1,bot);for(let p of inn.reverse())s.lineTo(...p);s.lineTo(X-1,bot);
  let g=new T.ExtrudeGeometry(s,{depth:9,bevelEnabled:true,bevelThickness:.3,bevelSize:.3,bevelSegments:2});g.translate(0,0,-9/2-.2);mesh(head,g,dark2);
@@ -1165,7 +1165,7 @@ function icon(k){return '<svg viewBox="0 0 24 24" fill="none" stroke="currentCol
 $$('[data-ico]').forEach(x=>x.insertAdjacentHTML('afterbegin',icon(x.dataset.ico)));
 const byMode=k=>$('#controls button[data-mode="'+k+'"]');
 const list={
- parts:[['Изголовье','Три мягкие секции веером в тёмной деревянной раме. Верх с уступами, высота 115 см.'],["Фигурное изножье", "Нижний край изножья с уступами. Кровать стоит на деревянных ножках."],['Основание','Два ряда гнутых ламелей слегка пружинят под матрасом.'],['Бельевой короб','Поперечная перегородка разделяет пространство для хранения на две секции.']],
+ parts:[['Изголовье','Три мягкие секции веером в тёмной деревянной раме. Верх с уступами, высота 110 см.'],["Фигурное изножье", "Нижний край изножья с уступами. Кровать стоит на деревянных ножках."],['Основание','Два ряда гнутых ламелей слегка пружинят под матрасом.'],['Бельевой короб','Поперечная перегородка разделяет пространство для хранения на две секции.']],
  layers:[['Стёганый чехол','Мягкий трикотаж с объёмной стёжкой и тонким слоем пенополиуретана.'],['Eco Foam · 40 мм','Упругую пену толщиной 4 см уложили с обеих сторон пружинного блока.'],['Термовойлок','Два плотных слоя отделяют мягкую пену от пружин.'],['Пружины Multi','Каждая пружина движется в своём кармане. В разрезе видны отдельные витки.']]
 };
 let mode='home',movie=false,paused=false,sceneName='',movieTime=0,moved=false,transition=null,manual=false,drag=false,showPins=0;
@@ -1208,7 +1208,7 @@ function paintUI(){
  }else if(mode==='cloth'){
  content=writeStory('Обивка','<span data-f="title">'+fabric.title+'</span>','<div class="spec">'+tones()+'<span data-f="name">'+fabric.name+'</span></div><p data-f="text" style="max-width:20em">'+fabric.text+'</p>'+txtButton('К кровати','home'))
  }else if(mode==='size'){
- content=writeStory('Габариты','Размеры <br><em>кровати</em>','<p>Спальное место 160 × 200 см.<br>Общая длина 216 см.<br>Ширина царг 174 см, изголовья вверху 190 см.<br>Изголовье 115 см, толщина 8 см.<br>Царги высотой 30 см, толщиной 6 см.<br>Ножки добавляют 15 см высоты.</p>'+txtButton('Скрыть размеры','home'))
+ content=writeStory('Габариты','Размеры <br><em>кровати</em>','<p>Спальное место 160 × 200 см.<br>Общая длина 216 см.<br>Ширина царг 174 см, изголовья вверху 190 см.<br>Изголовье от пола 110 см, толщина 8 см.<br>Царги высотой 30 см, толщиной 6 см.<br>Ножки 15 см.</p>'+txtButton('Скрыть размеры','home'))
  }else if(mode==='soft'){
  content=writeStory('Лакстон Классик','Мягкое <br><em>касание</em>','<p>Матрас средней жёсткости. Нажмите на стёжку, чтобы увидеть, как она прогибается и восстанавливает форму.</p>'+txtButton('Повторить нажатие','again','reset'))
  }else if(list[mode]){
@@ -1243,7 +1243,7 @@ const poses={
  home:{az:37,el:17,zoom:1,open:0,apart:0,peel:0,soft:0,press:0,focus:0,fx:28,fy:82,fz:-101,span:97},
  lift:{az:32,el:12,open:1,zoom:.995},parts:{az:34,el:22,apart:1,zoom:.975},
  layers:{az:31,el:11.5,peel:1,zoom:.995},soft:{az:27,el:30,focus:.91,fx:17,fy:50,fz:31,span:133,soft:1},
- cloth:{az:40,el:7,focus:1,fx:22,fy:85.5,fz:-101,span:111},size:{az:24,el:24,zoom:.855}
+ cloth:{az:40,el:7,focus:1,fx:22,fy:69.75,fz:-101,span:111},size:{az:24,el:24,zoom:.855}
 };
 const state=(k,extra={})=>({...poses.home,...poses[k],...extra});
 let fine=2,coarse=1.5,sharp=false;
@@ -1293,8 +1293,8 @@ function runTransition(now){
 const shots=[
  [0,'home',{az:54,el:11,zoom:1.04}],
  [4.5,'home',{az:29,el:19,zoom:1.035}],
- [8,'cloth',{az:57,fx:39,fy:88.5,span:107}],
- [10,'cloth',{az:43,fx:20,fy:89.5,span:100}],
+ [8,'cloth',{az:57,fx:39,fy:72.75,span:107}],
+ [10,'cloth',{az:43,fx:20,fy:73.75,span:100}],
  [13,'home',{az:16,el:16}],
  [19,'lift',{az:39,el:11}],
  [21,'lift',{az:48,el:17}],
@@ -1361,7 +1361,7 @@ function framing(q){
  function bounds(obj,w,h,d,x=0,y=0,z=0){
  for(let a of [-1,1])for(let b of [-1,1])for(let c of [-1,1])points.push(V(x+a*w*.5,y+b*h*.5,z+c*d*.5).applyMatrix4(obj.matrixWorld))
  }
- bounds(head,190,133,9,0,-3.5);bounds(foot,174,30,6.5);walls.forEach(g=>bounds(g,202,30,6));legs.forEach(g=>bounds(g,12,15,11,0,-2.5));
+ bounds(head,190,110.5,9,0,-14.75);bounds(foot,174,30,6.5);walls.forEach(g=>bounds(g,202,30,6));legs.forEach(g=>bounds(g,12,15,11,0,-2.5));
  bounds(matt,160,nodes[0].position.y-nodes[6].position.y+1.6,200,0,12.5);
  const blendL=ss(.07,.67,q.peel);
  let center=V(0,mix(53+25*q.apart+23*q.open,113,blendL),-2);
@@ -1401,7 +1401,7 @@ function markers(q){
  if(movie)return;
  if(list[mode]){
  const el=$('#markers');let v=ss(.61,.96,mode==='parts'?q.apart:q.peel);el.style.opacity=v;el.style.visibility=v>.03?'visible':'hidden';
- let pts=mode==='parts'?[V(54,27,5).applyMatrix4(head.matrixWorld),V(4,4,3.2).applyMatrix4(walls[1].matrixWorld),V(-43,2,68).applyMatrix4(slats.matrixWorld),V(-46,1,6).applyMatrix4(boards[1].matrixWorld)]:[0,1,2,3].map((k,i)=>V([-23,-4,18,40][i],0,99).applyMatrix4(nodes[k].matrixWorld));
+ let pts=mode==='parts'?[V(54,4.5,5).applyMatrix4(head.matrixWorld),V(4,4,3.2).applyMatrix4(walls[1].matrixWorld),V(-43,2,68).applyMatrix4(slats.matrixWorld),V(-46,1,6).applyMatrix4(boards[1].matrixWorld)]:[0,1,2,3].map((k,i)=>V([-23,-4,18,40][i],0,99).applyMatrix4(nodes[k].matrixWorld));
  let prev=[];[...el.children].forEach((el,i)=>{
  let [x,y]=project(pts[i]);x=clip(x,23,W-23);y=clip(y,35,H-110);
  for(let [a,b] of prev)if(Math.hypot(a-x,b-y)<(mobile()?31:40))x+=mobile()?33:43;
@@ -1418,8 +1418,8 @@ function markers(q){
  html+='<g transform="translate('+midX+','+midY+')"><rect x="'+(-w/2)+'" y="-13" width="'+w+'" height="26" rx="13" fill="#fffdf8"/><text font-size="13" fill="#41392f" text-anchor="middle" y="4.6">'+txt+'</text></g>'
  }
  line(V(105,-10.1,-108),V(105,-10.1,108),'216 см',2);
- line(V(-95,130,-106),V(95,130,-106),'190 см');
- line(V(104,-10.3,-107),V(104,120,-107),'130 см',1);
+ line(V(-95,107.5,-106),V(95,107.5,-106),'190 см');
+ line(V(104,-10.3,-107),V(104,100,-107),'110 см',1);
  line(V(97,5,108),V(97,35,108),'30 см',1);
  line(V(-80,59,94),V(80,59,94),'160 см');
  line(V(-72,59,-100),V(-72,59,100),'200 см');
